@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Mentions légales – {{ site_name }}{% endblock %}
+{% block content %}
+<section class="section legal">
+  <div class="container narrow">
+    <h1>Mentions légales</h1>
+    <p class="note">⚠ À compléter avec vos informations réelles avant la mise en ligne.</p>
+
+    <h2>Éditeur du site</h2>
+    <p>Nom / Raison sociale : <em>[Votre nom ou société]</em><br>
+       Adresse : <em>[Adresse complète]</em><br>
+       E-mail : <a href="mailto:{{ contact_email }}">{{ contact_email }}</a><br>
+       Numéro d'immatriculation (si société) : <em>[SIRET / RC]</em><br>
+       Directeur de la publication : <em>[Nom]</em></p>
+
+    <h2>Hébergeur</h2>
+    <p><em>[Nom de l'hébergeur]</em><br><em>[Adresse de l'hébergeur]</em><br><em>[Site web / téléphone]</em></p>
+
+    <h2>Propriété intellectuelle</h2>
+    <p>Les éléments du site (nom, logo, textes, code) sont la propriété de l'éditeur. Les vidéos téléchargées via le Service restent la propriété de leurs auteurs respectifs.</p>
+
+    <h2>Liens utiles</h2>
+    <p><a href="/conditions-utilisation">Conditions d'utilisation</a> · <a href="/confidentialite">Politique de confidentialité</a></p>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}Politique de confidentialité – {{ site_name }}{% endblock %}
+{% block content %}
+<section class="section legal">
+  <div class="container narrow">
+    <h1>Politique de confidentialité</h1>
+    <p class="muted">Dernière mise à jour : {{ year }}</p>
+
+    <p>La protection de votre vie privée est importante pour nous. Cette politique explique quelles données sont traitées lorsque vous utilisez {{ site_name }}, pourquoi, et quels sont vos droits, conformément au Règlement général sur la protection des données (RGPD).</p>
+
+    <h2>1. Responsable du traitement</h2>
+    <p>Le responsable du traitement est l'éditeur du site, dont les coordonnées figurent dans les <a href="/mentions-legales">mentions légales</a>. Contact : <a href="mailto:{{ contact_email }}">{{ contact_email }}</a>.</p>
+
+    <h2>2. Données que nous traitons</h2>
+    <ul>
+      <li><strong>Le lien de la vidéo</strong> que vous collez : utilisé uniquement pour récupérer la vidéo demandée. Il n'est pas enregistré dans une base de données.</li>
+      <li><strong>Votre adresse IP</strong> : conservée quelques instants en mémoire pour limiter le nombre de demandes (protection contre les abus), puis effacée. Elle peut aussi apparaître dans les journaux techniques de notre hébergeur, conservés pour une durée limitée à des fins de sécurité.</li>
+      <li><strong>Les fichiers vidéo et audio</strong> : créés temporairement sur le serveur pendant leur préparation, puis <strong>supprimés immédiatement</strong> après leur envoi à votre appareil.</li>
+    </ul>
+    <p>Nous ne demandons ni nom, ni adresse e-mail, ni compte utilisateur. Nous ne vendons et ne louons aucune donnée.</p>
+
+    <h2>3. Finalités et bases légales</h2>
+    <ul>
+      <li>Fournir le Service demandé (exécution du service que vous sollicitez) ;</li>
+      <li>Assurer la sécurité et prévenir les abus (intérêt légitime) ;</li>
+      <li>Répondre à vos messages si vous nous contactez (intérêt légitime / votre demande).</li>
+    </ul>
+
+    <h2>4. Cookies</h2>
+    <p>Le site n'utilise <strong>aucun cookie publicitaire ni de suivi</strong>. Si des outils de mesure d'audience ou de publicité devaient être ajoutés, un bandeau vous demanderait votre consentement au préalable et cette politique serait mise à jour.</p>
+
+    <h2>5. Partage des données</h2>
+    <p>Pour récupérer la vidéo, notre serveur se connecte au site d'origine : celui-ci voit alors l'adresse de notre serveur, et non la vôtre. Les données techniques peuvent être traitées par notre hébergeur, uniquement pour faire fonctionner le site. Nous pouvons communiquer des informations aux autorités si la loi l'exige.</p>
+
+    <h2>6. Durée de conservation</h2>
+    <ul>
+      <li>Fichiers téléchargés : supprimés dès la fin de l'envoi ;</li>
+      <li>Adresse IP pour la limitation des demandes : 1 minute en mémoire ;</li>
+      <li>Journaux techniques de l'hébergeur : 12 mois maximum ;</li>
+      <li>E-mails de contact : le temps nécessaire au traitement de votre demande.</li>
+    </ul>
+
+    <h2>7. Sécurité</h2>
+    <p>Nous recommandons d'utiliser le site en HTTPS et mettons en œuvre des mesures raisonnables pour protéger le serveur (filtrage des liens, limitation des requêtes, suppression automatique des fichiers).</p>
+
+    <h2>8. Vos droits</h2>
+    <p>Vous disposez d'un droit d'accès, de rectification, d'effacement, d'opposition et de limitation du traitement de vos données. Pour les exercer, écrivez à <a href="mailto:{{ contact_email }}">{{ contact_email }}</a>. Vous pouvez également adresser une réclamation à l'autorité de protection des données de votre pays (en France : la CNIL, www.cnil.fr).</p>
+
+    <h2>9. Mineurs</h2>
+    <p>Le Service n'est pas destiné aux enfants de moins de 15 ans sans l'accord de leurs parents.</p>
+
+    <h2>10. Modifications</h2>
+    <p>Cette politique peut être mise à jour. La date de dernière mise à jour figure en haut de cette page.</p>
+  </div>
+</section>
+{% endblock %}

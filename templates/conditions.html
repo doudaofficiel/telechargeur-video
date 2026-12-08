@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}Conditions d'utilisation – {{ site_name }}{% endblock %}
+{% block content %}
+<section class="section legal">
+  <div class="container narrow">
+    <h1>Conditions générales d'utilisation</h1>
+    <p class="muted">Dernière mise à jour : {{ year }}</p>
+
+    <h2>1. Objet</h2>
+    <p>Les présentes conditions encadrent l'utilisation du site {{ site_name }} (le « Service »), un outil technique permettant d'enregistrer sur son appareil une copie d'une vidéo accessible publiquement, à partir de son lien. En utilisant le Service, vous acceptez sans réserve les présentes conditions. Si vous ne les acceptez pas, n'utilisez pas le Service.</p>
+
+    <h2>2. Description du Service</h2>
+    <p>Le Service permet, à partir d'un lien fourni par l'utilisateur, de récupérer une vidéo publique et de la proposer en trois formats : vidéo haute qualité, vidéo simple et audio seul. Le Service est fourni gratuitement, sans inscription. Il n'héberge, n'indexe et ne propose aucun contenu : il agit uniquement à la demande de l'utilisateur.</p>
+
+    <h2>3. Usage autorisé et respect du droit d'auteur</h2>
+    <p>Vous vous engagez à n'utiliser le Service que pour télécharger :</p>
+    <ul>
+      <li>des contenus dont vous êtes l'auteur ou le titulaire des droits ;</li>
+      <li>des contenus placés dans le domaine public ou sous licence libre autorisant la copie ;</li>
+      <li>des contenus dont le titulaire des droits autorise expressément le téléchargement ;</li>
+      <li>des contenus pour lesquels la loi de votre pays autorise une copie (par exemple la copie privée, dans les limites prévues).</li>
+    </ul>
+    <p>Il est strictement interdit d'utiliser le Service pour :</p>
+    <ul>
+      <li>reproduire, diffuser ou commercialiser des œuvres protégées sans autorisation ;</li>
+      <li>contourner une mesure technique de protection (DRM), un abonnement ou un paiement ;</li>
+      <li>télécharger des contenus illicites, violents, haineux ou portant atteinte à la vie privée d'autrui ;</li>
+      <li>automatiser des requêtes massives, perturber le fonctionnement du Service ou tenter d'y accéder de façon non autorisée.</li>
+    </ul>
+    <p>Vous êtes également tenu de respecter les conditions d'utilisation des sites d'où proviennent les vidéos, qui peuvent interdire le téléchargement.</p>
+
+    <h2>4. Responsabilité de l'utilisateur</h2>
+    <p>Vous êtes seul responsable des liens que vous soumettez, des fichiers que vous téléchargez et de l'usage que vous en faites. {{ site_name }} ne vérifie pas les droits attachés aux contenus et ne pourra en aucun cas être tenu responsable d'un usage contraire à la loi ou aux présentes conditions.</p>
+
+    <h2>5. Limitation de responsabilité</h2>
+    <p>Le Service est fourni « en l'état », sans garantie de disponibilité, de compatibilité avec un site donné ni de qualité des fichiers obtenus. {{ site_name }} ne saurait être tenu responsable des dommages directs ou indirects résultant de l'utilisation ou de l'impossibilité d'utiliser le Service.</p>
+
+    <h2>6. Limites techniques</h2>
+    <p>Afin de garantir un service équitable, des limites peuvent s'appliquer (durée et taille maximales des vidéos, nombre de demandes par minute). Nous pouvons bloquer l'accès à toute personne qui ne respecte pas les présentes conditions.</p>
+
+    <h2>7. Signalement d'un contenu (titulaires de droits)</h2>
+    <p>Si vous êtes titulaire de droits et estimez que le Service est utilisé pour porter atteinte à vos droits, écrivez-nous à <a href="mailto:{{ contact_email }}">{{ contact_email }}</a> en précisant l'œuvre concernée et les liens en cause. Nous pourrons bloquer le traitement des liens signalés.</p>
+
+    <h2>8. Propriété intellectuelle du site</h2>
+    <p>Le nom, le logo, les textes et le code du site {{ site_name }} sont protégés. Toute reproduction sans autorisation est interdite.</p>
+
+    <h2>9. Modification des conditions</h2>
+    <p>Nous pouvons modifier ces conditions à tout moment. La version en vigueur est celle publiée sur cette page à la date de votre utilisation.</p>
+
+    <h2>10. Droit applicable</h2>
+    <p>Les présentes conditions sont régies par le droit du pays de l'éditeur du site (voir les <a href="/mentions-legales">mentions légales</a>). En cas de litige, une solution amiable sera recherchée avant toute action judiciaire.</p>
+
+    <h2>11. Contact</h2>
+    <p>Pour toute question : <a href="mailto:{{ contact_email }}">{{ contact_email }}</a>.</p>
+  </div>
+</section>
+{% endblock %}

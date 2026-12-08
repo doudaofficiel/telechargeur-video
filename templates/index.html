@@ -1,0 +1,161 @@
+{% extends "base.html" %}
+{% block title %}{{ site_name }} – Télécharger une vidéo à partir de son lien{% endblock %}
+{% block content %}
+
+<!-- ============ ZONE PRINCIPALE ============ -->
+<section class="hero">
+  <div class="container">
+    <h1>Téléchargez vos vidéos <span class="accent">en un clic</span></h1>
+    <p class="lead">Copiez le lien d'une vidéo, collez-le ci-dessous et choisissez votre format : vidéo HD, vidéo simple ou audio MP3.</p>
+
+    <div class="card" id="tool">
+      <!-- Étape 1 : saisie du lien -->
+      <form id="url-form" class="url-form" autocomplete="off">
+        <input type="url" id="url" placeholder="Collez le lien de la vidéo ici… (https://…)" required>
+        <button type="button" id="paste-btn" class="btn btn-ghost" title="Coller depuis le presse-papiers">📋 Coller</button>
+        <button type="submit" id="analyze-btn" class="btn btn-primary">Télécharger</button>
+      </form>
+      <p class="hint">En utilisant ce service, vous acceptez nos <a href="/conditions-utilisation">conditions d'utilisation</a>.</p>
+
+      <!-- Chargement -->
+      <div id="loader" class="loader hidden">
+        <div class="spinner"></div>
+        <p id="loader-text">Analyse de la vidéo en cours…</p>
+      </div>
+
+      <!-- Erreur -->
+      <div id="error" class="alert hidden"></div>
+
+      <!-- Étape 2 : résultat + options -->
+      <div id="result" class="result hidden">
+        <div class="video-info">
+          <img id="thumb" alt="Miniature de la vidéo">
+          <div>
+            <h2 id="title"></h2>
+            <p class="muted" id="meta"></p>
+          </div>
+        </div>
+
+        <h3 class="options-title">Choisissez votre format :</h3>
+        <div class="options">
+          <button class="option" data-type="hd">
+            <span class="opt-icon">🎬</span>
+            <span class="opt-name">Vidéo haute qualité</span>
+            <span class="opt-desc" id="hd-desc">Jusqu'à 1080p · MP4</span>
+          </button>
+          <button class="option" data-type="sd">
+            <span class="opt-icon">📱</span>
+            <span class="opt-name">Vidéo simple</span>
+            <span class="opt-desc">480p · MP4 · fichier léger</span>
+          </button>
+          <button class="option" data-type="audio">
+            <span class="opt-icon">🎵</span>
+            <span class="opt-name">Audio seul</span>
+            <span class="opt-desc">MP3 · 192 kbps</span>
+          </button>
+        </div>
+
+        <div id="progress" class="progress hidden">
+          <div class="progress-bar"><div id="progress-fill"></div></div>
+          <p id="progress-text" class="muted">Préparation du fichier…</p>
+        </div>
+
+        <!-- Petit bouton pour recommencer avec une autre vidéo -->
+        <button id="reset-btn" class="btn btn-small">↺ Télécharger une autre vidéo</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ COMMENT ÇA MARCHE ============ -->
+<section id="comment" class="section">
+  <div class="container">
+    <h2 class="section-title">Comment ça marche ?</h2>
+    <p class="section-sub">Trois étapes, aucune inscription, aucun logiciel à installer.</p>
+    <div class="steps">
+      <div class="step">
+        <div class="step-num">1</div>
+        <h3>Copiez le lien</h3>
+        <p>Ouvrez la vidéo dans votre navigateur ou dans l'application, puis appuyez sur « Partager » → « Copier le lien », ou copiez l'adresse dans la barre du navigateur.</p>
+      </div>
+      <div class="step">
+        <div class="step-num">2</div>
+        <h3>Collez-le ici</h3>
+        <p>Collez le lien dans le champ ci-dessus (ou utilisez le bouton « Coller ») puis cliquez sur « Télécharger ». Nous affichons le titre et la miniature de la vidéo.</p>
+      </div>
+      <div class="step">
+        <div class="step-num">3</div>
+        <h3>Choisissez le format</h3>
+        <p>Sélectionnez la vidéo en haute qualité, la vidéo simple ou l'audio seul. Le fichier est préparé puis enregistré automatiquement sur votre appareil.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ OPTIONS ============ -->
+<section id="options" class="section section-alt">
+  <div class="container">
+    <h2 class="section-title">Quel format choisir ?</h2>
+    <div class="features">
+      <div class="feature">
+        <h3>🎬 Vidéo haute qualité</h3>
+        <p>La meilleure qualité disponible, jusqu'à 1080p (Full HD), image et son réunis dans un fichier MP4. Idéal pour regarder sur un ordinateur ou une télévision. Le fichier est plus volumineux.</p>
+      </div>
+      <div class="feature">
+        <h3>📱 Vidéo simple</h3>
+        <p>Une qualité standard (environ 480p) dans un fichier MP4 léger. Parfait pour un téléphone, pour économiser de l'espace de stockage ou des données mobiles.</p>
+      </div>
+      <div class="feature">
+        <h3>🎵 Audio seul (MP3)</h3>
+        <p>Uniquement la bande-son, convertie en MP3 à 192 kbps. Pratique pour écouter une conférence, un podcast ou un cours sans l'image.</p>
+      </div>
+    </div>
+    <div class="features">
+      <div class="feature small">
+        <h3>⚡ Rapide</h3><p>Le fichier est préparé sur nos serveurs puis envoyé directement à votre appareil.</p>
+      </div>
+      <div class="feature small">
+        <h3>🔒 Privé</h3><p>Aucun compte, aucun historique : les fichiers sont supprimés dès la fin du téléchargement.</p>
+      </div>
+      <div class="feature small">
+        <h3>💻 Partout</h3><p>Fonctionne sur ordinateur, tablette et téléphone, avec tous les navigateurs récents.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ FAQ ============ -->
+<section id="faq" class="section">
+  <div class="container narrow">
+    <h2 class="section-title">Questions fréquentes</h2>
+
+    <details><summary>Le service est-il gratuit ?</summary>
+      <p>Oui, le service est entièrement gratuit et ne demande aucune inscription.</p></details>
+
+    <details><summary>Quels sites sont pris en charge ?</summary>
+      <p>Le service fonctionne avec un grand nombre de sites de partage de vidéos publiques. Si un site n'est pas pris en charge, un message vous l'indiquera après l'analyse du lien.</p></details>
+
+    <details><summary>Est-ce légal de télécharger une vidéo ?</summary>
+      <p>Cela dépend de la vidéo et du pays. Vous pouvez télécharger vos propres vidéos, les contenus libres de droits (licence Creative Commons, domaine public) ou les contenus dont l'auteur autorise le téléchargement. Télécharger une œuvre protégée sans autorisation peut être interdit par la loi et par les conditions du site d'origine. Vous êtes seul responsable de l'usage que vous faites du service.</p></details>
+
+    <details><summary>Pourquoi le téléchargement ne fonctionne-t-il pas ?</summary>
+      <p>La vidéo peut être privée, supprimée, réservée aux abonnés, protégée (DRM) ou indisponible dans certaines régions. Vérifiez que le lien s'ouvre bien dans une fenêtre de navigation privée, puis réessayez.</p></details>
+
+    <details><summary>Puis-je télécharger une playlist entière ?</summary>
+      <p>Non, le service télécharge une vidéo à la fois. Collez le lien d'une vidéo précise.</p></details>
+
+    <details><summary>Où se trouve le fichier après le téléchargement ?</summary>
+      <p>Il est enregistré dans le dossier « Téléchargements » de votre appareil (ou dans l'application Fichiers sur iPhone).</p></details>
+
+    <details><summary>Gardez-vous une copie des vidéos ?</summary>
+      <p>Non. Les fichiers sont créés temporairement sur le serveur uniquement pendant leur préparation, puis supprimés immédiatement après l'envoi. Consultez notre <a href="/confidentialite">politique de confidentialité</a>.</p></details>
+
+    <details><summary>Y a-t-il une limite ?</summary>
+      <p>Pour garantir un service équitable, la durée et la taille des vidéos sont limitées, ainsi que le nombre de demandes par minute.</p></details>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='app.js') }}"></script>
+{% endblock %}
