@@ -6,9 +6,14 @@
   <title>{% block title %}{{ site_name }}{% endblock %}</title>
   <meta name="description" content="{{ site_name }} : téléchargez gratuitement vos vidéos en haute qualité, en qualité simple ou en audio MP3, simplement en collant leur lien.">
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⬇️</text></svg>">
+  <link rel="icon" href="{{ url_for('static', filename='icons/icon.svg') }}" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="{{ url_for('static', filename='icons/apple-touch-icon.png') }}">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <meta name="theme-color" content="#0f1222">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="{{ site_name }}">
 </head>
-<body>
+<body data-ads="{{ ads|join(',') }}" data-hd-seconds="{{ hd_ad_seconds }}">
   <header class="topbar">
     <div class="container topbar-inner">
       <a href="/" class="logo"><span class="logo-icon">⬇</span> {{ site_name }}</a>
@@ -18,6 +23,7 @@
         <a href="/conditions-utilisation">Conditions</a>
         <a href="/confidentialite">Confidentialité</a>
       </nav>
+      <button type="button" id="install-top" class="install-top hidden">📲 Installer l'app</button>
     </div>
   </header>
 
@@ -40,6 +46,7 @@
         <a href="/conditions-utilisation">Conditions d'utilisation</a>
         <a href="/confidentialite">Politique de confidentialité</a>
         <a href="/mentions-legales">Mentions légales</a>
+        {% if ads %}<a href="#" id="manage-cookies">Gérer les cookies</a>{% endif %}
       </div>
       <div>
         <h4>Contact</h4>
@@ -50,6 +57,29 @@
       © {{ year }} {{ site_name }}. Respectez le droit d'auteur : ne téléchargez que des contenus dont vous détenez les droits ou dont l'auteur autorise le téléchargement.
     </div>
   </footer>
+  <!-- Bandeau cookies : n'apparaît que si des publicités sont installées -->
+  <div id="cookie-banner" class="cookie-banner hidden" role="dialog" aria-label="Cookies">
+    <p>🍪 Ce site est gratuit grâce à la publicité. Nos partenaires publicitaires peuvent utiliser des cookies. <a href="/confidentialite#cookies">En savoir plus</a></p>
+    <div class="cookie-actions">
+      <button type="button" id="cookie-no" class="btn btn-ghost">Refuser</button>
+      <button type="button" id="cookie-yes" class="btn btn-primary">Accepter</button>
+    </div>
+  </div>
+
+  <!-- Explication pour installer l'app sur iPhone / iPad -->
+  <div id="ios-help" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="ios-help-title">
+    <div class="modal-box">
+      <h3 id="ios-help-title">📲 Installer {{ site_name }} sur iPhone</h3>
+      <ol>
+        <li>Ouvrez ce site avec <strong>Safari</strong>.</li>
+        <li>Appuyez sur le bouton <strong>Partager</strong> <span class="ios-share">⬆️</span> en bas de l'écran.</li>
+        <li>Choisissez <strong>« Sur l'écran d'accueil »</strong>, puis <strong>Ajouter</strong>.</li>
+      </ol>
+      <button type="button" class="btn btn-primary modal-close" data-close="ios-help">J'ai compris</button>
+    </div>
+  </div>
+
+  <script src="{{ url_for('static', filename='site.js') }}"></script>
   {% block scripts %}{% endblock %}
 </body>
 </html>

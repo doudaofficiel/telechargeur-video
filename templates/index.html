@@ -6,7 +6,7 @@
 <section class="hero">
   <div class="container">
     <h1>Téléchargez vos vidéos <span class="accent">en un clic</span></h1>
-    <p class="lead">Copiez le lien d'une vidéo, collez-le ci-dessous et choisissez votre format : vidéo HD, vidéo simple ou audio MP3.</p>
+    <p class="lead">Copiez le lien d'une vidéo, collez-le ci-dessous et choisissez votre format : vidéo normale, vidéo HD ou audio MP3.</p>
 
     <div class="card" id="tool">
       <!-- Étape 1 : saisie du lien -->
@@ -15,8 +15,14 @@
         <button type="button" id="paste-btn" class="btn btn-ghost" title="Coller depuis le presse-papiers">📋 Coller</button>
         <button type="submit" id="analyze-btn" class="btn btn-primary">Télécharger</button>
       </form>
-      <p class="supported">✅ Sites disponibles : <strong>TikTok · Facebook · X (Twitter) · Vimeo · Dailymotion</strong> et bien d'autres</p>
+      <p class="supported">✅ Sites disponibles :</p>
+      {% include "partials/logos.html" %}
+      <p class="supported-more">… et bien d'autres.</p>
       <p class="hint">En utilisant ce service, vous acceptez nos <a href="/conditions-utilisation">conditions d'utilisation</a>.</p>
+
+      {% if "haut" in ads %}
+      <div class="ad hidden" data-slot="haut" data-auto><span class="ad-label">Publicité</span></div>
+      {% endif %}
 
       <!-- Chargement -->
       <div id="loader" class="loader hidden">
@@ -31,25 +37,22 @@
       <div id="result" class="result hidden">
         <div class="video-info">
           <img id="thumb" alt="Miniature de la vidéo">
-          <div>
+          <div class="video-text">
             <h2 id="title"></h2>
             <p class="muted" id="meta"></p>
           </div>
         </div>
 
-        <h3 class="options-title">Choisissez votre format :</h3>
         <div class="options">
-          <button class="option opt-hd" data-type="hd">
-            <span class="opt-main"><span class="opt-icon">⬇</span><span class="opt-name">Vidéo HD</span></span>
-            <span class="opt-desc" id="hd-desc">1080p · MP4</span>
-          </button>
           <button class="option opt-sd" data-type="sd">
-            <span class="opt-main"><span class="opt-icon">⬇</span><span class="opt-name">Vidéo simple</span></span>
-            <span class="opt-desc">480p · MP4 léger</span>
+            <span class="opt-icon">⬇</span><span class="opt-name">Vidéo normale</span><span class="opt-desc">480p · MP4</span>
+          </button>
+          <button class="option opt-hd" data-type="hd">
+            <span id="hd-badge" class="pub-badge hidden">📺 Pub {{ hd_ad_seconds }} s</span>
+            <span class="opt-icon">⬇</span><span class="opt-name">Vidéo HD</span><span class="opt-tag" id="hd-desc">1080p</span>
           </button>
           <button class="option opt-audio" data-type="audio">
-            <span class="opt-main"><span class="opt-icon">♫</span><span class="opt-name">Audio seul</span></span>
-            <span class="opt-desc">MP3 · 192 kbps</span>
+            <span class="opt-icon">♫</span><span class="opt-name">Audio MP3</span><span class="opt-desc">192 kbps</span>
           </button>
         </div>
 
@@ -58,12 +61,35 @@
           <p id="progress-text" class="muted">Préparation du fichier…</p>
         </div>
 
-        <!-- Petit bouton pour recommencer avec une autre vidéo -->
-        <button id="reset-btn" class="btn btn-small">↺ Télécharger une autre vidéo</button>
+        <!-- Proposition d'installer l'app (après un téléchargement réussi) -->
+        <div id="install-banner" class="install-banner hidden">
+          <img src="{{ url_for('static', filename='icons/icon-192.png') }}" alt="" width="44" height="44">
+          <div class="install-body">
+            <strong>📲 Installez l'app {{ site_name }}</strong>
+            <span class="install-text"></span>
+            <div class="install-actions">
+              <button type="button" id="install-later" class="btn btn-ghost btn-mini">Plus tard</button>
+              <button type="button" id="install-now" class="btn btn-primary btn-mini">Installer</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Lien discret pour recommencer avec une autre vidéo -->
+        <button id="reset-btn" class="reset-link">↻ Télécharger une autre vidéo</button>
+
+        {% if "preparation" in ads %}
+        <div id="ad-preparation" class="ad hidden" data-slot="preparation"><span class="ad-label">Publicité</span></div>
+        {% endif %}
       </div>
     </div>
   </div>
 </section>
+
+{% if "native" in ads %}
+<div class="container ad-row">
+  <div class="ad ad-native hidden" data-slot="native" data-auto><span class="ad-label">Publicité</span></div>
+</div>
+{% endif %}
 
 <!-- ============ COMMENT ÇA MARCHE ============ -->
 <section id="comment" class="section">
@@ -84,11 +110,17 @@
       <div class="step">
         <div class="step-num">3</div>
         <h3>Choisissez le format</h3>
-        <p>Sélectionnez la vidéo en haute qualité, la vidéo simple ou l'audio seul. Le fichier est préparé puis enregistré automatiquement sur votre appareil.</p>
+        <p>Sélectionnez la vidéo normale, la vidéo HD ou l'audio MP3. Le fichier est préparé puis enregistré automatiquement sur votre appareil.</p>
       </div>
     </div>
   </div>
 </section>
+
+{% if "bandeau-mobile" in ads or "bandeau-pc" in ads %}
+<div class="container ad-row">
+  <div class="ad hidden" data-slot="bandeau" data-auto><span class="ad-label">Publicité</span></div>
+</div>
+{% endif %}
 
 <!-- ============ OPTIONS ============ -->
 <section id="options" class="section section-alt">
@@ -100,7 +132,7 @@
         <p>La meilleure qualité disponible, jusqu'à 1080p (Full HD), image et son réunis dans un fichier MP4. Idéal pour regarder sur un ordinateur ou une télévision. Le fichier est plus volumineux.</p>
       </div>
       <div class="feature">
-        <h3>📱 Vidéo simple</h3>
+        <h3>📱 Vidéo normale</h3>
         <p>Une qualité standard (environ 480p) dans un fichier MP4 léger. Parfait pour un téléphone, pour économiser de l'espace de stockage ou des données mobiles.</p>
       </div>
       <div class="feature">
@@ -128,7 +160,7 @@
     <h2 class="section-title">Questions fréquentes</h2>
 
     <details><summary>Le service est-il gratuit ?</summary>
-      <p>Oui, le service est entièrement gratuit et ne demande aucune inscription.</p></details>
+      <p>Oui, le service est entièrement gratuit et ne demande aucune inscription.{% if ads %} Il est financé par des publicités ; la vidéo HD peut être précédée d'une courte annonce de quelques secondes.{% endif %}</p></details>
 
     <details><summary>Quels sites sont pris en charge ?</summary>
       <p>Le service fonctionne avec <strong>TikTok, Facebook, X (Twitter), Vimeo, Dailymotion, Reddit</strong> et de nombreux autres sites de vidéos publiques. YouTube et Instagram bloquent actuellement les services comme le nôtre : leurs vidéos ne sont donc pas encore prises en charge.</p></details>
@@ -152,6 +184,27 @@
       <p>Pour garantir un service équitable, la durée et la taille des vidéos sont limitées, ainsi que le nombre de demandes par minute.</p></details>
   </div>
 </section>
+
+{% if "hd" in ads %}
+<!-- Fenêtre « Vidéo HD » : courte pub pendant que le serveur prépare la vidéo -->
+<div id="hd-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="hd-modal-title">
+  <div class="modal-box hd-box">
+    <button type="button" id="hd-close" class="modal-x" aria-label="Fermer">✕</button>
+    <h3 id="hd-modal-title">🎬 Votre vidéo HD se prépare…</h3>
+    <p id="hd-status" class="muted">Préparation du fichier sur le serveur…</p>
+    <div id="ad-hd" class="ad" data-slot="hd"><span class="ad-label">Publicité</span></div>
+    <button type="button" id="hd-continue" class="btn btn-primary hd-continue" disabled>Continuer dans {{ hd_ad_seconds }} s</button>
+
+    <div id="hd-confirm" class="hd-confirm hidden">
+      <p><strong>Fermer l'annonce ?</strong><br>Vous n'aurez pas la vidéo HD.</p>
+      <div class="hd-confirm-actions">
+        <button type="button" id="hd-confirm-close" class="btn btn-ghost">Fermer</button>
+        <button type="button" id="hd-confirm-resume" class="btn btn-primary">Reprendre</button>
+      </div>
+    </div>
+  </div>
+</div>
+{% endif %}
 {% endblock %}
 
 {% block scripts %}

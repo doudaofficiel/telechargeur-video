@@ -73,10 +73,11 @@
       $("thumb").style.visibility = data.thumbnail ? "visible" : "hidden";
       $("title").textContent = data.title;
       $("meta").textContent = [data.uploader, formatDuration(data.duration), data.site].filter(Boolean).join(" · ");
-      if (data.max_height) $("hd-desc").textContent = `${data.max_height}p · MP4`;
-      hide(progress);
+      if (data.max_height) $("hd-desc").textContent = `${data.max_height}p`;
+      hide(progress); hide(loader);
+      $("hd-badge").classList.toggle("hidden", !hdWithAd());
       show(result);
-      result.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      result.scrollIntoView({ behavior: "smooth", block: "start" });
     } catch (err) {
       showError(err.message, err.detail, err.level);
     } finally {
@@ -85,72 +86,105 @@
   });
 
   // Étape 2 : téléchargement dans le format choisi
+  const VF = window.VF;
+  const hdModal = $("hd-modal");
+  const hdWithAd = () => Boolean(hdModal) && VF.has("hd") && VF.adsAllowed();
+  const adPrep = $("ad-preparation");
+  const installBanner = $("install-banner");
+
   optionBtns.forEach((btn) => btn.addEventListener("click", () => download(btn)));
+
+  // Récupère le fichier depuis le serveur, avec la progression.
+  async function fetchFile(type, signal, onStatus) {
+    const params = new URLSearchParams({ url: currentUrl, type });
+    const busyTimer = setTimeout(() => onStatus("⏳ Beaucoup de demandes en ce moment : votre vidéo est en file d'attente et va être préparée…"), 10000);
+    let res;
+    try {
+      res = await fetch(`/api/download?${params}`, { signal });
+    } finally {
+      clearTimeout(busyTimer);
+    }
+    if (!res.ok) {
+      let data = null;
+      try { data = await res.json(); } catch {}
+      throw apiError(data, "Le téléchargement a échoué.");
+    }
+    const cd = res.headers.get("Content-Disposition") || "";
+    let filename = "video";
+    const star = cd.match(/filename\*=UTF-8''([^;]+)/i), plain = cd.match(/filename="?([^";]+)"?/i);
+    if (star) filename = decodeURIComponent(star[1]); else if (plain) filename = plain[1];
+
+    const total = Number(res.headers.get("Content-Length")) || 0;
+    const reader = res.body.getReader();
+    const chunks = []; let received = 0;
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      chunks.push(value); received += value.length;
+      onStatus(total
+        ? `Téléchargement : ${formatSize(received)} / ${formatSize(total)}`
+        : `Téléchargement : ${formatSize(received)}`, total ? received / total : null);
+    }
+    return { blob: new Blob(chunks), filename, size: received };
+  }
+
+  function saveFile({ blob, filename }) {
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = filename;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+  }
+
+  function setProgress(text, ratio) {
+    progressText.textContent = text;
+    if (ratio == null) { fill.classList.add("indeterminate"); fill.style.width = ""; }
+    else { fill.classList.remove("indeterminate"); fill.style.width = `${Math.round(ratio * 100)}%`; }
+  }
 
   async function download(btn) {
     if (busy || !currentUrl) return;
     busy = true;
-    hide(errorBox);
+    hide(errorBox); hide(installBanner);
     optionBtns.forEach((b) => { b.disabled = true; b.classList.toggle("active", b === btn); });
     const nameEl = btn.querySelector(".opt-name"), iconEl = btn.querySelector(".opt-icon");
     const oldName = nameEl.textContent, oldIcon = iconEl.innerHTML;
     nameEl.textContent = "Préparation…";
     iconEl.innerHTML = '<span class="btn-spinner"></span>';
     show(progress);
-    fill.style.width = "";
-    fill.classList.add("indeterminate");
-    progressText.textContent = "Préparation du fichier sur le serveur… (cela peut prendre un moment pour les longues vidéos)";
-    const busyTimer = setTimeout(() => {
-      progressText.textContent = "⏳ Beaucoup de demandes en ce moment : votre vidéo est en file d'attente et va être préparée…";
-    }, 10000);
+    setProgress("Préparation du fichier sur le serveur… (cela peut prendre un moment pour les longues vidéos)", null);
+
+    const type = btn.dataset.type;
+    const controller = new AbortController();
+    const withAd = type === "hd" && hdWithAd();
+    let gate = Promise.resolve(true);           // la fenêtre HD doit être validée avant d'enregistrer
+    if (withAd) gate = openHdModal(controller);
+    else VF.fillSlot(adPrep, true);
 
     try {
-      const params = new URLSearchParams({ url: currentUrl, type: btn.dataset.type });
-      const res = await fetch(`/api/download?${params}`);
-      clearTimeout(busyTimer);
-      if (!res.ok) {
-        let data = null;
-        try { data = await res.json(); } catch {}
-        throw apiError(data, "Le téléchargement a échoué.");
+      const filePromise = fetchFile(type, controller.signal, (text, ratio) => {
+        setProgress(text, ratio);
+        if (withAd) $("hd-status").textContent = text;
+      });
+      filePromise.then(() => { if (withAd) $("hd-status").textContent = "✅ Votre vidéo HD est prête !"; }, () => {});
+      const [ok, file] = await Promise.all([gate, filePromise]);
+      if (!ok) {
+        hide(progress);
+        showError("Téléchargement HD annulé.", "Vous pouvez choisir « Vidéo normale », sans publicité.", "warn");
+        return;
       }
-
-      // Nom du fichier envoyé par le serveur
-      const cd = res.headers.get("Content-Disposition") || "";
-      let filename = "video";
-      const star = cd.match(/filename\*=UTF-8''([^;]+)/i), plain = cd.match(/filename="?([^";]+)"?/i);
-      if (star) filename = decodeURIComponent(star[1]); else if (plain) filename = plain[1];
-
-      // Lecture avec progression
-      const total = Number(res.headers.get("Content-Length")) || 0;
-      const reader = res.body.getReader();
-      const chunks = []; let received = 0;
-      fill.classList.remove("indeterminate");
-      for (;;) {
-        const { done, value } = await reader.read();
-        if (done) break;
-        chunks.push(value); received += value.length;
-        if (total) {
-          fill.style.width = `${Math.round((received / total) * 100)}%`;
-          progressText.textContent = `Téléchargement : ${formatSize(received)} / ${formatSize(total)}`;
-        } else {
-          progressText.textContent = `Téléchargement : ${formatSize(received)}`;
-        }
-      }
-
-      const blob = new Blob(chunks);
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(blob);
-      a.download = filename;
-      document.body.appendChild(a); a.click(); a.remove();
-      setTimeout(() => URL.revokeObjectURL(a.href), 60000);
-
-      fill.style.width = "100%";
-      progressText.textContent = `✅ Terminé : « ${filename} » (${formatSize(received)})`;
+      saveFile(file);
+      setProgress(`✅ Terminé : « ${file.filename} » (${formatSize(file.size)})`, 1);
+      VF.offerInstall(installBanner);
     } catch (err) {
       hide(progress);
-      showError(err.message, err.detail, err.level);
+      if (err.name === "AbortError") {
+        showError("Téléchargement HD annulé.", "Vous pouvez choisir « Vidéo normale », sans publicité.", "warn");
+      } else {
+        closeHdModal();
+        showError(err.message, err.detail, err.level);
+      }
     } finally {
-      clearTimeout(busyTimer);
       nameEl.textContent = oldName;
       iconEl.innerHTML = oldIcon;
       busy = false;
@@ -158,12 +192,69 @@
     }
   }
 
+  // ---------- Fenêtre « Vidéo HD – Pub X s »
+  let hdTimer = null;
+  function closeHdModal() {
+    if (!hdModal) return;
+    clearInterval(hdTimer);
+    hide(hdModal);
+    VF.clearSlot($("ad-hd"));
+  }
+
+  // Renvoie une promesse : true si le visiteur va au bout, false s'il ferme l'annonce.
+  function openHdModal(controller) {
+    return new Promise((resolve) => {
+      const cont = $("hd-continue"), confirmBox = $("hd-confirm");
+      let left = VF.HD_SECONDS, finished = false;
+      hide(confirmBox);
+      $("hd-status").textContent = "Préparation du fichier sur le serveur…";
+      cont.disabled = true;
+      cont.textContent = `Continuer dans ${left} s`;
+      show(hdModal);
+      VF.fillSlot($("ad-hd"), true);
+
+      hdTimer = setInterval(() => {
+        left -= 1;
+        if (left > 0) { cont.textContent = `Continuer dans ${left} s`; return; }
+        clearInterval(hdTimer);
+        finished = true;
+        hide(confirmBox);
+        cont.disabled = false;
+        cont.textContent = "Continuer ➜";
+      }, 1000);
+
+      cont.onclick = () => { closeHdModal(); resolve(true); };
+      $("hd-close").onclick = () => {
+        if (finished) { closeHdModal(); resolve(true); return; }
+        show(confirmBox);                       // « Fermer l'annonce ? »
+      };
+      $("hd-confirm-resume").onclick = () => hide(confirmBox);
+      $("hd-confirm-close").onclick = () => {
+        closeHdModal();
+        controller.abort();
+        resolve(false);
+      };
+    });
+  }
+
+  const thumb = $("thumb");
+  thumb.addEventListener("load", () => {
+    thumb.classList.toggle("landscape", thumb.naturalWidth > thumb.naturalHeight);
+  });
+
+  // Bandeau « Installer l'app » après un téléchargement
+  if (installBanner) {
+    $("install-now").addEventListener("click", () => { hide(installBanner); VF.install(); });
+    $("install-later").addEventListener("click", () => { hide(installBanner); VF.later(); });
+  }
+
   // Petit bouton « Télécharger une autre vidéo »
   $("reset-btn").addEventListener("click", () => {
     if (busy) return;
     currentUrl = "";
     input.value = "";
-    hide(result); hide(errorBox); hide(progress);
+    hide(result); hide(errorBox); hide(progress); hide(installBanner);
+    if (adPrep) VF.clearSlot(adPrep);
     optionBtns.forEach((b) => b.classList.remove("active"));
     $("tool").scrollIntoView({ behavior: "smooth", block: "center" });
     input.focus();

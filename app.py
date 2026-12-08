@@ -18,7 +18,7 @@ import urllib.request
 from collections import defaultdict, deque
 from urllib.parse import urlparse
 
-from flask import Flask, jsonify, render_template, request, send_file, abort
+from flask import Flask, jsonify, render_template, request, send_file, abort, send_from_directory
 import yt_dlp
 
 app = Flask(__name__)
@@ -34,6 +34,34 @@ MAX_DOWNLOADS = int(os.environ.get("MAX_DOWNLOADS", 2))
 MAX_ANALYSES = int(os.environ.get("MAX_ANALYSES", 4))
 QUEUE_WAIT = int(os.environ.get("QUEUE_WAIT", 90))                  # secondes d'attente max
 HAS_FFMPEG = shutil.which("ffmpeg") is not None
+HD_AD_SECONDS = int(os.environ.get("HD_AD_SECONDS", 5))            # durée de la pub avant la HD
+
+# ---------------------------------------------------------------- Publicités
+# Chaque emplacement correspond à un fichier du dossier « pubs/ ».
+# Fichier vide = emplacement désactivé (rien ne s'affiche sur le site).
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+ADS_DIR = os.environ.get("ADS_DIR", os.path.join(BASE_DIR, "pubs"))
+AD_SLOTS = {
+    "haut": "Sous la case du lien (300x250)",
+    "preparation": "Pendant la préparation du fichier (300x250)",
+    "hd": "Fenêtre « Vidéo HD » (300x250)",
+    "bandeau-mobile": "Bandeau téléphone (320x50)",
+    "bandeau-pc": "Bandeau ordinateur (728x90)",
+    "native": "Bannière native entre les sections",
+}
+
+
+def _read(path: str) -> str:
+    try:
+        with open(path, encoding="utf-8") as fh:
+            return fh.read().strip()
+    except OSError:
+        return ""
+
+
+ADS = {slot: _read(os.path.join(ADS_DIR, slot + ".html")) for slot in AD_SLOTS}
+ADS = {slot: code for slot, code in ADS.items() if code}
+ADS_TXT = _read(os.path.join(ADS_DIR, "ads.txt"))
 
 # Les trois options de téléchargement proposées à l'utilisateur
 OPTIONS = {
@@ -59,7 +87,8 @@ OPTIONS = {
 @app.context_processor
 def inject_globals():
     return {"site_name": SITE_NAME, "contact_email": CONTACT_EMAIL,
-            "year": time.strftime("%Y")}
+            "year": time.strftime("%Y"), "ads": sorted(ADS),
+            "hd_ad_seconds": HD_AD_SECONDS}
 
 
 # ---------------------------------------------------------------- Sécurité
@@ -252,6 +281,68 @@ def confidentialite():
 @app.route("/mentions-legales")
 def mentions():
     return render_template("mentions.html")
+
+
+# ---------------------------------------------------------------- Application installable
+@app.route("/manifest.webmanifest")
+def manifest():
+    data = {
+        "name": SITE_NAME,
+        "short_name": SITE_NAME,
+        "description": "Téléchargez vos vidéos en HD, en qualité normale ou en MP3.",
+        "lang": "fr",
+        "start_url": "/?source=app",
+        "scope": "/",
+        "display": "standalone",
+        "background_color": "#0f1222",
+        "theme_color": "#0f1222",
+        "icons": [
+            {"src": "/static/icons/icon-192.png", "sizes": "192x192", "type": "image/png"},
+            {"src": "/static/icons/icon-512.png", "sizes": "512x512", "type": "image/png"},
+            {"src": "/static/icons/icon-maskable-512.png", "sizes": "512x512",
+             "type": "image/png", "purpose": "maskable"},
+        ],
+    }
+    response = jsonify(data)
+    response.mimetype = "application/manifest+json"
+    return response
+
+
+@app.route("/sw.js")
+def service_worker():
+    response = send_from_directory(os.path.join(BASE_DIR, "static"), "sw.js",
+                                   mimetype="text/javascript", max_age=0)
+    response.headers["Cache-Control"] = "no-cache"
+    return response
+
+
+# ---------------------------------------------------------------- Publicités
+@app.route("/pub/<slot>")
+def pub(slot):
+    """Page minuscule contenant le code d'une pub, affichée dans un cadre
+    (iframe) seulement quand l'emplacement est visible et que le visiteur a accepté."""
+    code = ADS.get(slot)
+    if not code:
+        abort(404)
+    html = ("<!DOCTYPE html><html lang=\"fr\"><head><meta charset=\"utf-8\">"
+            "<meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">"
+            "<meta name=\"robots\" content=\"noindex\">"
+            "<style>html,body{margin:0;padding:0;background:transparent;overflow:hidden}"
+            "body{display:flex;justify-content:center}</style></head><body>"
+            + code + "</body></html>")
+    response = app.response_class(html, mimetype="text/html")
+    # Seule notre propre page a le droit d'afficher ce cadre.
+    response.headers["X-Frame-Options"] = "SAMEORIGIN"
+    response.headers["Content-Security-Policy"] = "frame-ancestors 'self'; base-uri 'self'; object-src 'none'"
+    response.headers["Cache-Control"] = "no-store"
+    return response
+
+
+@app.route("/ads.txt")
+def ads_txt():
+    if not ADS_TXT:
+        abort(404)
+    return app.response_class(ADS_TXT + "\n", mimetype="text/plain")
 
 
 # ---------------------------------------------------------------- API
