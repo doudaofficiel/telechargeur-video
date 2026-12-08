@@ -170,7 +170,7 @@
       const [ok, file] = await Promise.all([gate, filePromise]);
       if (!ok) {
         hide(progress);
-        showError("Téléchargement HD annulé.", "Vous pouvez choisir « Vidéo normale », sans publicité.", "warn");
+        showError("Téléchargement HD annulé.", "Vous pouvez choisir « Vidéo normale », sans attente.", "warn");
         return;
       }
       saveFile(file);
@@ -179,7 +179,7 @@
     } catch (err) {
       hide(progress);
       if (err.name === "AbortError") {
-        showError("Téléchargement HD annulé.", "Vous pouvez choisir « Vidéo normale », sans publicité.", "warn");
+        showError("Téléchargement HD annulé.", "Vous pouvez choisir « Vidéo normale », sans attente.", "warn");
       } else {
         closeHdModal();
         showError(err.message, err.detail, err.level);

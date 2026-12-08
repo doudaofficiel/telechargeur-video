@@ -16,4 +16,4 @@ Collez le code donné par Adsterra (bouton « GET CODE ») dans le bon fichier.
 - **Fichier vide = emplacement éteint** : rien n'apparaît sur le site.
 - Le système « Vidéo HD – Pub 5 s » s'allume tout seul quand `hd.html` contient un code.
   La durée se règle sur Render avec la variable `HD_AD_SECONDS` (5 par défaut).
-- Les pubs ne se chargent qu'après le clic sur « Accepter » dans le bandeau cookies.
+- Les pubs s'affichent pour tous les visiteurs ; un bandeau d'information (OK / En savoir plus) apparaît à la première visite.

@@ -46,7 +46,6 @@
         <a href="/conditions-utilisation">Conditions d'utilisation</a>
         <a href="/confidentialite">Politique de confidentialité</a>
         <a href="/mentions-legales">Mentions légales</a>
-        {% if ads %}<a href="#" id="manage-cookies">Gérer les cookies</a>{% endif %}
       </div>
       <div>
         <h4>Contact</h4>
@@ -57,13 +56,22 @@
       © {{ year }} {{ site_name }}. Respectez le droit d'auteur : ne téléchargez que des contenus dont vous détenez les droits ou dont l'auteur autorise le téléchargement.
     </div>
   </footer>
-  <!-- Bandeau cookies : n'apparaît que si des publicités sont installées -->
-  <div id="cookie-banner" class="cookie-banner hidden" role="dialog" aria-label="Cookies">
-    <p>🍪 Ce site est gratuit grâce à la publicité. Nos partenaires publicitaires peuvent utiliser des cookies. <a href="/confidentialite#cookies">En savoir plus</a></p>
-    <div class="cookie-actions">
-      <button type="button" id="cookie-no" class="btn btn-ghost">Refuser</button>
-      <button type="button" id="cookie-yes" class="btn btn-primary">Accepter</button>
+  <!-- Bandeau d'information publicité / cookies (affiché si des pubs sont installées) -->
+  <div id="cookie-banner" class="cookie-banner hidden" role="dialog" aria-label="Publicité et cookies">
+    <p>🍪 {{ site_name }} est gratuit grâce à la publicité. En utilisant ce site, vous acceptez l'affichage de publicités et l'utilisation de cookies par nos partenaires.</p>
+    <div id="cookie-details" class="cookie-details hidden">
+      <p><strong>Pourquoi des publicités ?</strong> Elles financent le serveur et permettent de garder le service gratuit, sans inscription.</p>
+      <p><strong>Ce que fait notre partenaire publicitaire (Adsterra) :</strong></p>
+      <ul>
+        <li>il affiche les annonces et évite de vous montrer toujours les mêmes ;</li>
+        <li>il peut utiliser des cookies et des informations techniques (adresse IP, type d'appareil et de navigateur) ;</li>
+        <li>il mesure l'efficacité des annonces et lutte contre la fraude.</li>
+      </ul>
+      <p><strong>Limiter les cookies :</strong> vous pouvez bloquer ou effacer les cookies tiers dans les réglages de votre navigateur (par exemple, dans Chrome : Paramètres → Confidentialité et sécurité → Cookies tiers).</p>
+      <p><a href="/confidentialite#cookies">Lire la politique de confidentialité</a></p>
     </div>
+    <button type="button" id="cookie-ok" class="btn btn-primary cookie-ok">OK</button>
+    <button type="button" id="cookie-more" class="cookie-more">En savoir plus</button>
   </div>
 
   <!-- Explication pour installer l'app sur iPhone / iPad -->

@@ -15,28 +15,24 @@ window.VF = (() => {
   document.querySelectorAll("[data-close]").forEach((b) =>
     b.addEventListener("click", () => closeModal(b.dataset.close)));
 
-  // ------------------------------------------------------------ Cookies
+  // ------------------------------------------------------------ Bandeau d'information
+  // Les publicités s'affichent pour tous les visiteurs. Le bandeau informe ;
+  // « OK » le ferme définitivement, « En savoir plus » affiche les explications.
   const banner = $("cookie-banner");
-  const consent = () => store.get("vf_consent");          // "yes", "no" ou rien
-  const adsAllowed = () => consent() === "yes";
-  if (ADS.length && !consent()) banner.classList.remove("hidden");
-
-  $("cookie-yes").addEventListener("click", () => {
-    store.set("vf_consent", "yes");
+  if (ADS.length && store.get("vf_cookies_ok") !== "1") banner.classList.remove("hidden");
+  $("cookie-ok").addEventListener("click", () => {
+    store.set("vf_cookies_ok", "1");
     banner.classList.add("hidden");
-    loadAutoAds();
   });
-  $("cookie-no").addEventListener("click", () => {
-    store.set("vf_consent", "no");
-    banner.classList.add("hidden");
-    document.querySelectorAll(".ad").forEach(clearSlot);
+  $("cookie-more").addEventListener("click", () => {
+    $("cookie-details").classList.remove("hidden");
+    $("cookie-more").classList.add("hidden");
   });
-  const manage = $("manage-cookies");
-  if (manage) manage.addEventListener("click", (e) => { e.preventDefault(); banner.classList.remove("hidden"); });
+  const adsAllowed = () => true;
 
   // ------------------------------------------------------------ Publicités
   // Chaque pub est affichée dans un petit cadre qui charge /pub/<emplacement>.
-  // Elle n'est chargée que si le visiteur a accepté ET si l'emplacement est visible.
+  // Elle n'est chargée que lorsque l'emplacement est visible.
   const SIZES = {
     "haut": [300, 250], "preparation": [300, 250], "hd": [300, 250],
     "bandeau-mobile": [320, 50], "bandeau-pc": [728, 90], "native": [null, 120],
