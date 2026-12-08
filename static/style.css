@@ -182,3 +182,4 @@ details p { margin: 0; padding: 0 20px 18px; color: var(--muted); }
 .cookie-details { text-align: left; font-size: .86rem; color: #cfd3ec; margin: 0 0 12px; max-height: 45vh; overflow-y: auto; }
 .cookie-details p { font-size: .86rem; margin: 0 0 8px; }
 .cookie-details ul { margin: 0 0 8px; padding-left: 1.1rem; }
+.ad-row-last { padding-bottom: 40px; }

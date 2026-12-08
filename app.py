@@ -47,7 +47,9 @@ AD_SLOTS = {
     "hd": "Fenêtre « Vidéo HD » (300x250)",
     "bandeau-mobile": "Bandeau téléphone (320x50)",
     "bandeau-pc": "Bandeau ordinateur (728x90)",
-    "native": "Bannière native entre les sections",
+    "native": "Bannière native après la zone de téléchargement",
+    "avant-faq": "Avant les questions fréquentes (300x250)",
+    "bas-de-page": "Bannière native juste avant le bas de page",
 }
 
 
@@ -238,9 +240,14 @@ def cleanup_old_files(max_age=3600):
     """Filet de sécurité : supprime les dossiers temporaires de plus d'une heure."""
     root = tempfile.gettempdir()
     for name in os.listdir(root):
+        if not name.startswith(TMP_PREFIX):
+            continue
         path = os.path.join(root, name)
-        if name.startswith(TMP_PREFIX) and time.time() - os.path.getmtime(path) > max_age:
-            shutil.rmtree(path, ignore_errors=True)
+        try:
+            if time.time() - os.path.getmtime(path) > max_age:
+                shutil.rmtree(path, ignore_errors=True)
+        except OSError:  # dossier déjà supprimé par un autre téléchargement
+            pass
 
 
 def safe_filename(name: str) -> str:

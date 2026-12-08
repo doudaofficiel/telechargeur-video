@@ -32,10 +32,12 @@ window.VF = (() => {
 
   // ------------------------------------------------------------ Publicités
   // Chaque pub est affichée dans un petit cadre qui charge /pub/<emplacement>.
-  // Elle n'est chargée que lorsque l'emplacement est visible.
+  // Elle n'est chargée que lorsque le visiteur s'en approche (page plus rapide,
+  // et les pubs comptées sont réellement vues).
   const SIZES = {
     "haut": [300, 250], "preparation": [300, 250], "hd": [300, 250],
     "bandeau-mobile": [320, 50], "bandeau-pc": [728, 90], "native": [null, 120],
+    "avant-faq": [300, 250], "bas-de-page": [null, 120],
   };
   const has = (slot) => ADS.includes(slot);
 
@@ -77,7 +79,7 @@ window.VF = (() => {
             const hh = frame.contentDocument.body.scrollHeight;
             if (hh > 20) frame.style.height = hh + "px";
           } catch { clearInterval(t); }
-          if (++n > 30) clearInterval(t);
+          if (++n > 60) clearInterval(t);
         }, 700);
       });
     }
@@ -85,10 +87,21 @@ window.VF = (() => {
     return true;
   }
 
-  function loadAutoAds() {
-    document.querySelectorAll(".ad[data-auto]").forEach((el) => fillSlot(el));
-  }
-  loadAutoAds();
+  const observer = "IntersectionObserver" in window
+    ? new IntersectionObserver((entries) => entries.forEach((e) => {
+        if (!e.isIntersecting) return;
+        observer.unobserve(e.target);
+        fillSlot(e.target);
+      }), { rootMargin: "400px 0px" })
+    : null;
+
+  document.querySelectorAll(".ad[data-auto]").forEach((el) => {
+    const slot = resolveSlot(el.dataset.slot);
+    if (!slot || !has(slot)) { el.classList.add("hidden"); return; }
+    // On réserve la place de la pub pour que la page ne « saute » pas à son arrivée.
+    el.style.minHeight = (SIZES[slot] ? SIZES[slot][1] : 250) + 20 + "px";
+    if (observer) observer.observe(el); else fillSlot(el);
+  });
 
   // ------------------------------------------------------------ Application installable
   if ("serviceWorker" in navigator) {

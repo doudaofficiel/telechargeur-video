@@ -21,7 +21,7 @@
       <p class="hint">En utilisant ce service, vous acceptez nos <a href="/conditions-utilisation">conditions d'utilisation</a>.</p>
 
       {% if "haut" in ads %}
-      <div class="ad hidden" data-slot="haut" data-auto><span class="ad-label">Publicité</span></div>
+      <div class="ad" data-slot="haut" data-auto><span class="ad-label">Publicité</span></div>
       {% endif %}
 
       <!-- Chargement -->
@@ -36,7 +36,7 @@
       <!-- Étape 2 : résultat + options -->
       <div id="result" class="result hidden">
         <div class="video-info">
-          <img id="thumb" alt="Miniature de la vidéo">
+          <img id="thumb" alt="Miniature de la vidéo" referrerpolicy="no-referrer">
           <div class="video-text">
             <h2 id="title"></h2>
             <p class="muted" id="meta"></p>
@@ -87,7 +87,7 @@
 
 {% if "native" in ads %}
 <div class="container ad-row">
-  <div class="ad ad-native hidden" data-slot="native" data-auto><span class="ad-label">Publicité</span></div>
+  <div class="ad ad-native" data-slot="native" data-auto><span class="ad-label">Publicité</span></div>
 </div>
 {% endif %}
 
@@ -118,7 +118,7 @@
 
 {% if "bandeau-mobile" in ads or "bandeau-pc" in ads %}
 <div class="container ad-row">
-  <div class="ad hidden" data-slot="bandeau" data-auto><span class="ad-label">Publicité</span></div>
+  <div class="ad" data-slot="bandeau" data-auto><span class="ad-label">Publicité</span></div>
 </div>
 {% endif %}
 
@@ -154,6 +154,12 @@
   </div>
 </section>
 
+{% if "avant-faq" in ads %}
+<div class="container ad-row">
+  <div class="ad" data-slot="avant-faq" data-auto><span class="ad-label">Publicité</span></div>
+</div>
+{% endif %}
+
 <!-- ============ FAQ ============ -->
 <section id="faq" class="section">
   <div class="container narrow">
@@ -184,6 +190,13 @@
       <p>Pour garantir un service équitable, la durée et la taille des vidéos sont limitées, ainsi que le nombre de demandes par minute.</p></details>
   </div>
 </section>
+
+{% if "bas-de-page" in ads %}
+<div class="container ad-row ad-row-last">
+  <div class="ad ad-native" data-slot="bas-de-page" data-auto><span class="ad-label">Publicité</span></div>
+</div>
+{% endif %}
+
 
 {% if "hd" in ads %}
 <!-- Fenêtre « Vidéo HD » : courte pub pendant que le serveur prépare la vidéo -->

@@ -28,6 +28,13 @@
     return e;
   }
 
+  const NETWORK_ERROR = "Connexion impossible avec le serveur. Vérifiez votre connexion Internet, puis réessayez.";
+  // Lit la réponse JSON du serveur, même quand il renvoie une page d'erreur.
+  async function readJson(res) {
+    try { return await res.json(); }
+    catch { return { error: res.status >= 500 ? "Le serveur ne répond pas pour le moment. Réessayez dans quelques instants." : "Réponse inattendue du serveur." }; }
+  }
+
   function formatDuration(s) {
     if (!s) return "";
     s = Math.round(s);
@@ -52,7 +59,7 @@
   form.addEventListener("submit", async (e) => {
     e.preventDefault();
     if (busy) return;
-    hide(errorBox); hide(result);
+    hide(errorBox); hide(result); hide(installBanner);
     const url = input.value.trim();
     if (!url) return;
 
@@ -60,12 +67,15 @@
     loaderText.textContent = "Analyse de la vidéo en cours…";
     show(loader);
     try {
-      const res = await fetch("/api/info", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ url }),
-      });
-      const data = await res.json();
+      let res;
+      try {
+        res = await fetch("/api/info", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ url }),
+        });
+      } catch { throw new Error(NETWORK_ERROR); }
+      const data = await readJson(res);
       if (!res.ok) throw apiError(data, "Erreur inconnue.");
 
       currentUrl = url;
@@ -101,14 +111,13 @@
     let res;
     try {
       res = await fetch(`/api/download?${params}`, { signal });
+    } catch (err) {
+      if (err.name === "AbortError") throw err;
+      throw new Error(NETWORK_ERROR);
     } finally {
       clearTimeout(busyTimer);
     }
-    if (!res.ok) {
-      let data = null;
-      try { data = await res.json(); } catch {}
-      throw apiError(data, "Le téléchargement a échoué.");
-    }
+    if (!res.ok) throw apiError(await readJson(res), "Le téléchargement a échoué.");
     const cd = res.headers.get("Content-Disposition") || "";
     let filename = "video";
     const star = cd.match(/filename\*=UTF-8''([^;]+)/i), plain = cd.match(/filename="?([^";]+)"?/i);
@@ -241,6 +250,7 @@
   thumb.addEventListener("load", () => {
     thumb.classList.toggle("landscape", thumb.naturalWidth > thumb.naturalHeight);
   });
+  thumb.addEventListener("error", () => { thumb.style.visibility = "hidden"; });
 
   // Bandeau « Installer l'app » après un téléchargement
   if (installBanner) {
