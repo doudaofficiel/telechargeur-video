@@ -92,6 +92,34 @@ def client_ip() -> str:
     return request.headers.get("X-Forwarded-For", request.remote_addr or "").split(",")[0].strip()
 
 
+# Sites qui bloquent souvent les serveurs : message spécifique en cas d'échec
+BLOCKED_PLATFORMS = {
+    "youtube.com": "YouTube", "youtu.be": "YouTube",
+    "instagram.com": "Instagram", "instagr.am": "Instagram",
+}
+SUPPORTED_TEXT = "TikTok · Facebook · X · Vimeo · Dailymotion"
+
+
+def blocked_platform(url: str):
+    host = (urlparse(url).hostname or "").lower()
+    for domain, name in BLOCKED_PLATFORMS.items():
+        if host == domain or host.endswith("." + domain):
+            return name
+    return None
+
+
+def error_response(exc: Exception, url: str):
+    """Réponse JSON d'erreur, avec un message adapté (avertissement pour YouTube/Instagram)."""
+    platform = blocked_platform(url)
+    if platform:
+        return jsonify(
+            error=f"{platform} n'est pas encore pris en charge.",
+            detail=f"Sites disponibles : {SUPPORTED_TEXT}",
+            level="warn",
+        ), 422
+    return jsonify(error=friendly_error(exc)), 422
+
+
 def friendly_error(exc: Exception) -> str:
     msg = str(exc).lower()
     if "unsupported url" in msg:
@@ -168,7 +196,7 @@ def api_info():
         with yt_dlp.YoutubeDL({**BASE_YDL, "skip_download": True}) as ydl:
             info = ydl.extract_info(url, download=False)
     except Exception as e:  # noqa: BLE001
-        return jsonify(error=friendly_error(e)), 422
+        return error_response(e, url)
 
     if info.get("_type") == "playlist":
         return jsonify(error="Les listes de lecture ne sont pas prises en charge. Collez le lien d'une seule vidéo."), 422
@@ -225,7 +253,7 @@ def api_download():
         path = os.path.join(tmpdir, max(files, key=lambda f: os.path.getsize(os.path.join(tmpdir, f))))
     except Exception as e:  # noqa: BLE001
         shutil.rmtree(tmpdir, ignore_errors=True)
-        return jsonify(error=friendly_error(e)), 422
+        return error_response(e, url)
 
     ext = os.path.splitext(path)[1]
     suffix = {"hd": " (HD)", "sd": "", "audio": ""}[choice]

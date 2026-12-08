@@ -6,4 +6,5 @@ RUN pip install --no-cache-dir -r requirements.txt
 COPY . .
 ENV PORT=8000
 EXPOSE 8000
-CMD gunicorn -w 2 --threads 4 --timeout 600 -b 0.0.0.0:$PORT app:app
+# Met à jour yt-dlp à chaque démarrage pour suivre les changements de TikTok, Facebook...
+CMD pip install --no-cache-dir -q -U yt-dlp || true; exec gunicorn -w 2 --threads 4 --timeout 600 -b 0.0.0.0:$PORT app:app

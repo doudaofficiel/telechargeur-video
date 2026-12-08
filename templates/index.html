@@ -15,6 +15,7 @@
         <button type="button" id="paste-btn" class="btn btn-ghost" title="Coller depuis le presse-papiers">📋 Coller</button>
         <button type="submit" id="analyze-btn" class="btn btn-primary">Télécharger</button>
       </form>
+      <p class="supported">✅ Sites disponibles : <strong>TikTok · Facebook · X (Twitter) · Vimeo · Dailymotion</strong> et bien d'autres</p>
       <p class="hint">En utilisant ce service, vous acceptez nos <a href="/conditions-utilisation">conditions d'utilisation</a>.</p>
 
       <!-- Chargement -->
@@ -38,19 +39,16 @@
 
         <h3 class="options-title">Choisissez votre format :</h3>
         <div class="options">
-          <button class="option" data-type="hd">
-            <span class="opt-icon">🎬</span>
-            <span class="opt-name">Vidéo haute qualité</span>
-            <span class="opt-desc" id="hd-desc">Jusqu'à 1080p · MP4</span>
+          <button class="option opt-hd" data-type="hd">
+            <span class="opt-main"><span class="opt-icon">⬇</span><span class="opt-name">Vidéo HD</span></span>
+            <span class="opt-desc" id="hd-desc">1080p · MP4</span>
           </button>
-          <button class="option" data-type="sd">
-            <span class="opt-icon">📱</span>
-            <span class="opt-name">Vidéo simple</span>
-            <span class="opt-desc">480p · MP4 · fichier léger</span>
+          <button class="option opt-sd" data-type="sd">
+            <span class="opt-main"><span class="opt-icon">⬇</span><span class="opt-name">Vidéo simple</span></span>
+            <span class="opt-desc">480p · MP4 léger</span>
           </button>
-          <button class="option" data-type="audio">
-            <span class="opt-icon">🎵</span>
-            <span class="opt-name">Audio seul</span>
+          <button class="option opt-audio" data-type="audio">
+            <span class="opt-main"><span class="opt-icon">♫</span><span class="opt-name">Audio seul</span></span>
             <span class="opt-desc">MP3 · 192 kbps</span>
           </button>
         </div>
@@ -133,7 +131,7 @@
       <p>Oui, le service est entièrement gratuit et ne demande aucune inscription.</p></details>
 
     <details><summary>Quels sites sont pris en charge ?</summary>
-      <p>Le service fonctionne avec un grand nombre de sites de partage de vidéos publiques. Si un site n'est pas pris en charge, un message vous l'indiquera après l'analyse du lien.</p></details>
+      <p>Le service fonctionne avec <strong>TikTok, Facebook, X (Twitter), Vimeo, Dailymotion, Reddit</strong> et de nombreux autres sites de vidéos publiques. YouTube et Instagram bloquent actuellement les services comme le nôtre : leurs vidéos ne sont donc pas encore prises en charge.</p></details>
 
     <details><summary>Est-ce légal de télécharger une vidéo ?</summary>
       <p>Cela dépend de la vidéo et du pays. Vous pouvez télécharger vos propres vidéos, les contenus libres de droits (licence Creative Commons, domaine public) ou les contenus dont l'auteur autorise le téléchargement. Télécharger une œuvre protégée sans autorisation peut être interdit par la loi et par les conditions du site d'origine. Vous êtes seul responsable de l'usage que vous faites du service.</p></details>

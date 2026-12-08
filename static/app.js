@@ -12,7 +12,21 @@
   const show = (el) => el.classList.remove("hidden");
   const hide = (el) => el.classList.add("hidden");
 
-  function showError(msg) { errorBox.textContent = msg; show(errorBox); }
+  function showError(msg, detail, level) {
+    errorBox.textContent = msg;
+    if (detail) {
+      const d = document.createElement("span");
+      d.className = "alert-detail"; d.textContent = detail;
+      errorBox.appendChild(d);
+    }
+    errorBox.classList.toggle("warn", level === "warn");
+    show(errorBox);
+  }
+  function apiError(data, fallback) {
+    const e = new Error((data && data.error) || fallback);
+    e.detail = data && data.detail; e.level = data && data.level;
+    return e;
+  }
 
   function formatDuration(s) {
     if (!s) return "";
@@ -52,7 +66,7 @@
         body: JSON.stringify({ url }),
       });
       const data = await res.json();
-      if (!res.ok) throw new Error(data.error || "Erreur inconnue.");
+      if (!res.ok) throw apiError(data, "Erreur inconnue.");
 
       currentUrl = url;
       $("thumb").src = data.thumbnail || "";
@@ -64,7 +78,7 @@
       show(result);
       result.scrollIntoView({ behavior: "smooth", block: "nearest" });
     } catch (err) {
-      showError(err.message);
+      showError(err.message, err.detail, err.level);
     } finally {
       hide(loader); busy = false; analyzeBtn.disabled = false;
     }
@@ -78,6 +92,10 @@
     busy = true;
     hide(errorBox);
     optionBtns.forEach((b) => { b.disabled = true; b.classList.toggle("active", b === btn); });
+    const nameEl = btn.querySelector(".opt-name"), iconEl = btn.querySelector(".opt-icon");
+    const oldName = nameEl.textContent, oldIcon = iconEl.innerHTML;
+    nameEl.textContent = "Préparation…";
+    iconEl.innerHTML = '<span class="btn-spinner"></span>';
     show(progress);
     fill.style.width = "";
     fill.classList.add("indeterminate");
@@ -87,9 +105,9 @@
       const params = new URLSearchParams({ url: currentUrl, type: btn.dataset.type });
       const res = await fetch(`/api/download?${params}`);
       if (!res.ok) {
-        let msg = "Le téléchargement a échoué.";
-        try { msg = (await res.json()).error || msg; } catch {}
-        throw new Error(msg);
+        let data = null;
+        try { data = await res.json(); } catch {}
+        throw apiError(data, "Le téléchargement a échoué.");
       }
 
       // Nom du fichier envoyé par le serveur
@@ -126,8 +144,10 @@
       progressText.textContent = `✅ Terminé : « ${filename} » (${formatSize(received)})`;
     } catch (err) {
       hide(progress);
-      showError(err.message);
+      showError(err.message, err.detail, err.level);
     } finally {
+      nameEl.textContent = oldName;
+      iconEl.innerHTML = oldIcon;
       busy = false;
       optionBtns.forEach((b) => (b.disabled = false));
     }
