@@ -328,7 +328,9 @@ def pub(slot):
             "<meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">"
             "<meta name=\"robots\" content=\"noindex\">"
             "<style>html,body{margin:0;padding:0;background:transparent;overflow:hidden}"
-            "body{display:flex;justify-content:center}</style></head><body>"
+            "body{display:flex;justify-content:center;color:#eef0fb;"
+            "font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}"
+            "body>div{width:100%}a{color:inherit}</style></head><body>"
             + code + "</body></html>")
     response = app.response_class(html, mimetype="text/html")
     # Seule notre propre page a le droit d'afficher ce cadre.
