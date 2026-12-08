@@ -100,10 +100,14 @@
     fill.style.width = "";
     fill.classList.add("indeterminate");
     progressText.textContent = "Préparation du fichier sur le serveur… (cela peut prendre un moment pour les longues vidéos)";
+    const busyTimer = setTimeout(() => {
+      progressText.textContent = "⏳ Beaucoup de demandes en ce moment : votre vidéo est en file d'attente et va être préparée…";
+    }, 10000);
 
     try {
       const params = new URLSearchParams({ url: currentUrl, type: btn.dataset.type });
       const res = await fetch(`/api/download?${params}`);
+      clearTimeout(busyTimer);
       if (!res.ok) {
         let data = null;
         try { data = await res.json(); } catch {}
@@ -146,6 +150,7 @@
       hide(progress);
       showError(err.message, err.detail, err.level);
     } finally {
+      clearTimeout(busyTimer);
       nameEl.textContent = oldName;
       iconEl.innerHTML = oldIcon;
       busy = false;
