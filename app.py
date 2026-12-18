@@ -18,7 +18,7 @@ import urllib.request
 from collections import defaultdict, deque
 from urllib.parse import urlparse
 
-from flask import Flask, jsonify, render_template, request, send_file, abort, send_from_directory
+from flask import Flask, jsonify, render_template, request, send_file, abort, send_from_directory, redirect
 import yt_dlp
 
 app = Flask(__name__)
@@ -26,6 +26,9 @@ app = Flask(__name__)
 # ---------------------------------------------------------------- Réglages
 SITE_NAME = os.environ.get("SITE_NAME", "VidéoFacile")
 CONTACT_EMAIL = os.environ.get("CONTACT_EMAIL", "contact@exemple.com")
+# Adresse officielle du site (ex. https://mamitik.com). Si elle est définie,
+# les visiteurs de l'ancienne adresse ...onrender.com y sont redirigés.
+SITE_URL = os.environ.get("SITE_URL", "").strip().rstrip("/")
 MAX_DURATION = int(os.environ.get("MAX_DURATION", 3600))            # 1 heure maximum
 MAX_FILESIZE = int(os.environ.get("MAX_FILESIZE", 500 * 1024 ** 2)) # 500 Mo maximum
 RATE_LIMIT = int(os.environ.get("RATE_LIMIT", 20))                  # requêtes / minute / IP
@@ -86,9 +89,27 @@ OPTIONS = {
 }
 
 
+def canonical_base() -> str:
+    """Adresse officielle du site, sans « / » final."""
+    return SITE_URL or request.host_url.rstrip("/")
+
+
+@app.before_request
+def redirect_old_address():
+    """Redirige définitivement (301) l'ancienne adresse ...onrender.com vers SITE_URL.
+    Seulement pour les pages (GET/HEAD) : les téléchargements en cours ne sont pas coupés."""
+    if not SITE_URL or request.method not in ("GET", "HEAD"):
+        return None
+    host = (request.host or "").split(":")[0].lower()
+    if host.endswith(".onrender.com"):
+        return redirect(SITE_URL + request.full_path.rstrip("?"), code=301)
+    return None
+
+
 @app.context_processor
 def inject_globals():
     return {"site_name": SITE_NAME, "contact_email": CONTACT_EMAIL,
+            "canonical_base": canonical_base(),
             "year": time.strftime("%Y"), "ads": sorted(ADS),
             "hd_ad_seconds": HD_AD_SECONDS}
 
@@ -345,6 +366,27 @@ def pub(slot):
     response.headers["Content-Security-Policy"] = "frame-ancestors 'self'; base-uri 'self'; object-src 'none'"
     response.headers["Cache-Control"] = "no-store"
     return response
+
+
+@app.route("/robots.txt")
+def robots_txt():
+    base = canonical_base()
+    text = ("User-agent: *\n"
+            "Allow: /\n"
+            "Disallow: /api/\n"
+            "Disallow: /pub/\n"
+            f"\nSitemap: {base}/sitemap.xml\n")
+    return app.response_class(text, mimetype="text/plain")
+
+
+@app.route("/sitemap.xml")
+def sitemap_xml():
+    base = canonical_base()
+    pages = ["/", "/conditions-utilisation", "/confidentialite", "/mentions-legales"]
+    urls = "".join(f"<url><loc>{base}{p}</loc></url>" for p in pages)
+    xml = ('<?xml version="1.0" encoding="UTF-8"?>'
+           '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + urls + "</urlset>")
+    return app.response_class(xml, mimetype="application/xml")
 
 
 @app.route("/ads.txt")
