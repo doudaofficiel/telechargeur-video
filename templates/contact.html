@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Contact – {{ site_name }}{% endblock %}
+{% block content %}
+<section class="section legal">
+  <div class="container narrow">
+    <h1>Contact</h1>
+
+    <p>Pour toute question, suggestion ou problème concernant {{ site_name }}, écrivez-nous à :</p>
+    <p><strong><a href="mailto:{{ contact_email }}">{{ contact_email }}</a></strong></p>
+    <p>Nous répondons généralement sous quelques jours. Pour un problème de téléchargement, indiquez le lien de la vidéo et le message d'erreur affiché : cela nous aide à comprendre ce qui se passe.</p>
+
+    <h2 id="signalement">Signaler un contenu (titulaires de droits)</h2>
+    <p>{{ site_name }} n'héberge aucune vidéo : il traite uniquement les liens fournis par les utilisateurs. Si vous êtes titulaire de droits et estimez que le service est utilisé pour porter atteinte à vos droits, écrivez-nous à <a href="mailto:{{ contact_email }}">{{ contact_email }}</a> en précisant :</p>
+    <ul>
+      <li>votre nom et vos coordonnées ;</li>
+      <li>l'œuvre protégée concernée ;</li>
+      <li>le ou les liens en cause ;</li>
+      <li>une déclaration indiquant que vous êtes titulaire des droits ou autorisé à agir en son nom.</li>
+    </ul>
+    <p>Nous examinerons votre demande et pourrons bloquer le traitement des liens signalés.</p>
+
+    <h2>Informations légales</h2>
+    <p><a href="/mentions-legales">Mentions légales</a> · <a href="/conditions-utilisation">Conditions d'utilisation</a> · <a href="/confidentialite">Politique de confidentialité</a></p>
+  </div>
+</section>
+{% endblock %}

@@ -4,23 +4,27 @@
 <section class="section legal">
   <div class="container narrow">
     <h1>Mentions légales</h1>
-    <p class="note">⚠ À compléter avec vos informations réelles avant la mise en ligne.</p>
 
     <h2>Éditeur du site</h2>
-    <p>Nom / Raison sociale : <em>[Votre nom ou société]</em><br>
-       Adresse : <em>[Adresse complète]</em><br>
-       E-mail : <a href="mailto:{{ contact_email }}">{{ contact_email }}</a><br>
-       Numéro d'immatriculation (si société) : <em>[SIRET / RC]</em><br>
-       Directeur de la publication : <em>[Nom]</em></p>
+    <p>Le site {{ site_name }} est édité à titre personnel par :<br>
+       <strong>Abdoul Wadoud Tiendrebeogo</strong> ({{ site_name }})<br>
+       Ouagadougou, Burkina Faso<br>
+       E-mail : <a href="mailto:{{ contact_email }}">{{ contact_email }}</a></p>
+    <p>Responsable de la publication : Abdoul Wadoud Tiendrebeogo.</p>
 
     <h2>Hébergeur</h2>
-    <p><em>[Nom de l'hébergeur]</em><br><em>[Adresse de l'hébergeur]</em><br><em>[Site web / téléphone]</em></p>
+    <p>Render Services, Inc.<br>
+       San Francisco, Californie, États-Unis<br>
+       Site web : <a href="https://render.com" rel="noopener" target="_blank">render.com</a></p>
 
     <h2>Propriété intellectuelle</h2>
-    <p>Les éléments du site (nom, logo, textes, code) sont la propriété de l'éditeur. Les vidéos téléchargées via le Service restent la propriété de leurs auteurs respectifs.</p>
+    <p>Les éléments du site (nom, logo, textes, code) sont la propriété de l'éditeur. Les vidéos téléchargées via le Service restent la propriété de leurs auteurs respectifs. {{ site_name }} n'héberge aucune vidéo.</p>
+
+    <h2>Droits d'auteur et signalement</h2>
+    <p>Si vous êtes titulaire de droits et estimez que le Service est utilisé pour porter atteinte à vos droits, consultez notre page <a href="/contact#signalement">Contact</a> ou écrivez-nous à <a href="mailto:{{ contact_email }}">{{ contact_email }}</a>.</p>
 
     <h2>Liens utiles</h2>
-    <p><a href="/conditions-utilisation">Conditions d'utilisation</a> · <a href="/confidentialite">Politique de confidentialité</a></p>
+    <p><a href="/a-propos">À propos</a> · <a href="/contact">Contact</a> · <a href="/conditions-utilisation">Conditions d'utilisation</a> · <a href="/confidentialite">Politique de confidentialité</a></p>
   </div>
 </section>
 {% endblock %}

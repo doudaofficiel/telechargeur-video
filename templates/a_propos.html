@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}À propos – {{ site_name }}{% endblock %}
+{% block content %}
+<section class="section legal">
+  <div class="container narrow">
+    <h1>À propos de {{ site_name }}</h1>
+
+    <p>{{ site_name }} est un outil en ligne simple et gratuit qui permet d'enregistrer sur son appareil une vidéo publique à partir de son lien, en qualité normale, en haute qualité (HD) ou en audio MP3. Il fonctionne directement dans le navigateur, sur téléphone comme sur ordinateur, sans inscription et sans logiciel à installer.</p>
+
+    <h2>Pourquoi {{ site_name }} ?</h2>
+    <p>Beaucoup de personnes veulent garder une copie de leurs propres vidéos, regarder hors connexion un contenu dont l'auteur autorise le téléchargement, ou récupérer la bande-son d'une vidéo libre de droits. {{ site_name }} rend ces usages faciles, même avec une connexion lente ou un téléphone modeste.</p>
+
+    <h2>Nos engagements</h2>
+    <ul>
+      <li><strong>Respect du droit d'auteur :</strong> le service est destiné aux contenus dont vous détenez les droits ou dont l'auteur autorise le téléchargement. Nous traitons rapidement les signalements des titulaires de droits.</li>
+      <li><strong>Aucune vidéo hébergée :</strong> les fichiers sont préparés temporairement puis supprimés immédiatement après l'envoi.</li>
+      <li><strong>Vie privée :</strong> aucune inscription, aucun compte, et le minimum de données techniques nécessaires au fonctionnement.</li>
+      <li><strong>Gratuité :</strong> le service est financé par la publicité.</li>
+    </ul>
+
+    <h2>Indépendance</h2>
+    <p>{{ site_name }} est un service indépendant, édité à Ouagadougou (Burkina Faso). Il n'est ni affilié, ni approuvé, ni sponsorisé par les plateformes de vidéos citées sur ce site.</p>
+
+    <h2>Nous contacter</h2>
+    <p>Une question, une suggestion ou un problème ? Rendez-vous sur la page <a href="/contact">Contact</a>.</p>
+  </div>
+</section>
+{% endblock %}

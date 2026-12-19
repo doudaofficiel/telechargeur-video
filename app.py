@@ -314,6 +314,16 @@ def confidentialite():
     return render_template("confidentialite.html")
 
 
+@app.route("/a-propos")
+def a_propos():
+    return render_template("a_propos.html")
+
+
+@app.route("/contact")
+def contact():
+    return render_template("contact.html")
+
+
 @app.route("/mentions-legales")
 def mentions():
     return render_template("mentions.html")
@@ -390,7 +400,7 @@ def robots_txt():
 @app.route("/sitemap.xml")
 def sitemap_xml():
     base = canonical_base()
-    pages = ["/", "/conditions-utilisation", "/confidentialite", "/mentions-legales"]
+    pages = ["/", "/a-propos", "/contact", "/conditions-utilisation", "/confidentialite", "/mentions-legales"]
     urls = "".join(f"<url><loc>{base}{p}</loc></url>" for p in pages)
     xml = ('<?xml version="1.0" encoding="UTF-8"?>'
            '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + urls + "</urlset>")
