@@ -68,6 +68,11 @@ def _read(path: str) -> str:
 
 ADS = {slot: _read(os.path.join(ADS_DIR, slot + ".html")) for slot in AD_SLOTS}
 ADS = {slot: code for slot, code in ADS.items() if code}
+# Interrupteur : ADS_ENABLED=0 sur Render coupe toutes les pubs Adsterra
+# (les codes restent dans « pubs/ »). Supprimer la variable ou mettre 1 pour les rallumer.
+ADS_ENABLED = os.environ.get("ADS_ENABLED", "1").strip().lower() not in ("0", "false", "non", "off")
+if not ADS_ENABLED:
+    ADS = {}
 ADS_TXT = _read(os.path.join(ADS_DIR, "ads.txt"))
 
 # Les trois options de téléchargement proposées à l'utilisateur

@@ -17,7 +17,7 @@
   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client={{ adsense_client }}" crossorigin="anonymous"></script>
   {% endif %}
 </head>
-<body data-ads="{{ ads|join(',') }}" data-hd-seconds="{{ hd_ad_seconds }}">
+<body data-ads="{{ ads|join(',') }}" data-adsense="{{ '1' if adsense_client else '' }}" data-hd-seconds="{{ hd_ad_seconds }}">
   <header class="topbar">
     <div class="container topbar-inner">
       <a href="/" class="logo"><span class="logo-icon">⬇</span> {{ site_name }}</a>
@@ -61,7 +61,7 @@
       <br>{{ site_name }} est un service indépendant : il n'est ni affilié, ni approuvé, ni sponsorisé par TikTok, Facebook, X, Vimeo, Dailymotion, Reddit ou toute autre plateforme. Les marques citées appartiennent à leurs propriétaires respectifs.
     </div>
   </footer>
-  <!-- Bandeau d'information publicité / cookies (affiché si des pubs sont installées) -->
+  <!-- Bandeau d'information publicité / cookies (affiché si des pubs ou AdSense sont actifs) -->
   <div id="cookie-banner" class="cookie-banner hidden" role="dialog" aria-label="Publicité et cookies">
     <p>🍪 {{ site_name }} est gratuit grâce à la publicité. En utilisant ce site, vous acceptez l'affichage de publicités et l'utilisation de cookies par nos partenaires.</p>
     <div id="cookie-details" class="cookie-details hidden">

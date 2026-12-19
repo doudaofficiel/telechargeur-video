@@ -19,7 +19,7 @@ window.VF = (() => {
   // Les publicités s'affichent pour tous les visiteurs. Le bandeau informe ;
   // « OK » le ferme définitivement, « En savoir plus » affiche les explications.
   const banner = $("cookie-banner");
-  if (ADS.length && store.get("vf_cookies_ok") !== "1") banner.classList.remove("hidden");
+  if ((ADS.length || document.body.dataset.adsense) && store.get("vf_cookies_ok") !== "1") banner.classList.remove("hidden");
   $("cookie-ok").addEventListener("click", () => {
     store.set("vf_cookies_ok", "1");
     banner.classList.add("hidden");
