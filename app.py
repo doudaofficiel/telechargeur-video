@@ -29,6 +29,8 @@ CONTACT_EMAIL = os.environ.get("CONTACT_EMAIL", "contact@exemple.com")
 # Adresse officielle du site (ex. https://mamitik.com). Si elle est définie,
 # les visiteurs de l'ancienne adresse ...onrender.com y sont redirigés.
 SITE_URL = os.environ.get("SITE_URL", "").strip().rstrip("/")
+# Identifiant Google AdSense (ca-pub-…). Vide = code AdSense désactivé.
+ADSENSE_CLIENT = os.environ.get("ADSENSE_CLIENT", "ca-pub-3348233107613588").strip()
 MAX_DURATION = int(os.environ.get("MAX_DURATION", 3600))            # 1 heure maximum
 MAX_FILESIZE = int(os.environ.get("MAX_FILESIZE", 500 * 1024 ** 2)) # 500 Mo maximum
 RATE_LIMIT = int(os.environ.get("RATE_LIMIT", 20))                  # requêtes / minute / IP
@@ -110,6 +112,7 @@ def redirect_old_address():
 def inject_globals():
     return {"site_name": SITE_NAME, "contact_email": CONTACT_EMAIL,
             "canonical_base": canonical_base(),
+            "adsense_client": ADSENSE_CLIENT,
             "year": time.strftime("%Y"), "ads": sorted(ADS),
             "hd_ad_seconds": HD_AD_SECONDS}
 

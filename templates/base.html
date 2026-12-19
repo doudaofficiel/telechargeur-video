@@ -13,6 +13,9 @@
   <meta name="theme-color" content="#0f1222">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="{{ site_name }}">
+  {% if adsense_client %}
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client={{ adsense_client }}" crossorigin="anonymous"></script>
+  {% endif %}
 </head>
 <body data-ads="{{ ads|join(',') }}" data-hd-seconds="{{ hd_ad_seconds }}">
   <header class="topbar">
@@ -63,11 +66,11 @@
     <p>🍪 {{ site_name }} est gratuit grâce à la publicité. En utilisant ce site, vous acceptez l'affichage de publicités et l'utilisation de cookies par nos partenaires.</p>
     <div id="cookie-details" class="cookie-details hidden">
       <p><strong>Pourquoi des publicités ?</strong> Elles financent le serveur et permettent de garder le service gratuit, sans inscription.</p>
-      <p><strong>Ce que fait notre partenaire publicitaire (Adsterra) :</strong></p>
+      <p><strong>Ce que font nos partenaires publicitaires (Adsterra et Google) :</strong></p>
       <ul>
-        <li>il affiche les annonces et évite de vous montrer toujours les mêmes ;</li>
-        <li>il peut utiliser des cookies et des informations techniques (adresse IP, type d'appareil et de navigateur) ;</li>
-        <li>il mesure l'efficacité des annonces et lutte contre la fraude.</li>
+        <li>ils affichent les annonces et évitent de vous montrer toujours les mêmes ;</li>
+        <li>ils peuvent utiliser des cookies et des informations techniques (adresse IP, type d'appareil et de navigateur) ;</li>
+        <li>ils mesurent l'efficacité des annonces et luttent contre la fraude.</li>
       </ul>
       <p><strong>Limiter les cookies :</strong> vous pouvez bloquer ou effacer les cookies tiers dans les réglages de votre navigateur (par exemple, dans Chrome : Paramètres → Confidentialité et sécurité → Cookies tiers).</p>
       <p><a href="/confidentialite#cookies">Lire la politique de confidentialité</a></p>
