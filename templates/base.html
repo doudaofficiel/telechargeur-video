@@ -1,14 +1,15 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="{{ lang }}">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>{% block title %}{{ site_name }}{% endblock %}</title>
-  <meta name="description" content="{{ site_name }} : téléchargez gratuitement vos vidéos en haute qualité, en qualité simple ou en audio MP3, simplement en collant leur lien.">
+  <meta name="description" content="{% block description %}{{ t.meta_desc }}{% endblock %}">
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
   <link rel="icon" href="{{ url_for('static', filename='icons/icon.svg') }}" type="image/svg+xml">
   <link rel="apple-touch-icon" href="{{ url_for('static', filename='icons/apple-touch-icon.png') }}">
   <link rel="canonical" href="{{ canonical_base }}{{ request.path }}">
+  {% block alternates %}{% endblock %}
   <link rel="manifest" href="/manifest.webmanifest">
   <meta name="theme-color" content="#0f1222">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -22,12 +23,22 @@
     <div class="container topbar-inner">
       <a href="/" class="logo"><span class="logo-icon">⬇</span> {{ site_name }}</a>
       <nav class="nav">
-        <a href="/#comment">Comment ça marche</a>
-        <a href="/#faq">FAQ</a>
-        <a href="/conditions-utilisation">Conditions</a>
-        <a href="/confidentialite">Confidentialité</a>
+        <a href="{{ langs[lang].path }}#comment">{{ t.nav_how }}</a>
+        <a href="{{ langs[lang].path }}#faq">{{ t.nav_faq }}</a>
+        <a href="/conditions-utilisation">{{ t.nav_terms }}</a>
+        <a href="/confidentialite">{{ t.nav_privacy }}</a>
       </nav>
-      <button type="button" id="install-top" class="install-top hidden">📲 Installer l'app</button>
+      <div class="topbar-right">
+        <button type="button" id="install-top" class="install-top hidden">{{ t.install_top }}</button>
+        <details class="lang-menu">
+          <summary aria-label="{{ t.lang_label }}">🌐 {{ lang|upper }}</summary>
+          <div class="lang-list">
+            {% for code, info in langs.items() %}
+            <a href="{{ info.path }}" hreflang="{{ code }}" lang="{{ code }}"{% if code == lang %} aria-current="true"{% endif %}>{{ info.name }}</a>
+            {% endfor %}
+          </div>
+        </details>
+      </div>
     </div>
   </header>
 
@@ -36,65 +47,66 @@
   <footer class="footer">
     <div class="container footer-grid">
       <div>
-        <a href="/" class="logo"><span class="logo-icon">⬇</span> {{ site_name }}</a>
-        <p class="muted">Un outil simple et gratuit pour enregistrer les vidéos que vous avez le droit de télécharger.</p>
+        <a href="{{ langs[lang].path }}" class="logo"><span class="logo-icon">⬇</span> {{ site_name }}</a>
+        <p class="muted">{{ t.footer_tagline }}</p>
       </div>
       <div>
-        <h4>Le site</h4>
-        <a href="/#comment">Comment ça marche</a>
-        <a href="/#options">Formats disponibles</a>
-        <a href="/#faq">Questions fréquentes</a>
-        <a href="/a-propos">À propos</a>
+        <h4>{{ t.f_site }}</h4>
+        <a href="{{ langs[lang].path }}#comment">{{ t.f_how }}</a>
+        <a href="{{ langs[lang].path }}#options">{{ t.f_formats }}</a>
+        <a href="{{ langs[lang].path }}#faq">{{ t.f_faq }}</a>
+        <a href="/a-propos">{{ t.f_about }}{{ t.fr_only }}</a>
       </div>
       <div>
-        <h4>Informations légales</h4>
-        <a href="/conditions-utilisation">Conditions d'utilisation</a>
-        <a href="/confidentialite">Politique de confidentialité</a>
-        <a href="/mentions-legales">Mentions légales</a>
+        <h4>{{ t.f_legal }}</h4>
+        <a href="/conditions-utilisation">{{ t.f_terms }}{{ t.fr_only }}</a>
+        <a href="/confidentialite">{{ t.f_privacy }}{{ t.fr_only }}</a>
+        <a href="/mentions-legales">{{ t.f_mentions }}{{ t.fr_only }}</a>
       </div>
       <div>
-        <h4>Contact</h4>
-        <a href="/contact">Nous contacter</a>
-        <a href="/contact#signalement">Signaler un contenu</a>
+        <h4>{{ t.f_contact }}</h4>
+        <a href="/contact">{{ t.f_contact_us }}{{ t.fr_only }}</a>
+        <a href="/contact#signalement">{{ t.f_report }}{{ t.fr_only }}</a>
         <a href="mailto:{{ contact_email }}">{{ contact_email }}</a>
       </div>
     </div>
     <div class="container footer-bottom muted">
-      © {{ year }} {{ site_name }}. Respectez le droit d'auteur : ne téléchargez que des contenus dont vous détenez les droits ou dont l'auteur autorise le téléchargement.
-      <br>{{ site_name }} est un service indépendant : il n'est ni affilié, ni approuvé, ni sponsorisé par TikTok, Facebook, X, Vimeo, Dailymotion, Reddit ou toute autre plateforme. Les marques citées appartiennent à leurs propriétaires respectifs.
+      © {{ year }} {{ site_name }}. {{ t.footer_copy }}
+      <br>{{ t.footer_indep }}
     </div>
   </footer>
   <!-- Bandeau d'information publicité / cookies (affiché si des pubs ou AdSense sont actifs) -->
-  <div id="cookie-banner" class="cookie-banner hidden" role="dialog" aria-label="Publicité et cookies">
-    <p>🍪 {{ site_name }} est gratuit grâce à la publicité. En utilisant ce site, vous acceptez l'affichage de publicités et l'utilisation de cookies par nos partenaires.</p>
+  <div id="cookie-banner" class="cookie-banner hidden" role="dialog" aria-label="{{ t.cookie_aria }}">
+    <p>{{ t.cookie_main }}</p>
     <div id="cookie-details" class="cookie-details hidden">
-      <p><strong>Pourquoi des publicités ?</strong> Elles financent le serveur et permettent de garder le service gratuit, sans inscription.</p>
-      <p><strong>Ce que font nos partenaires publicitaires (Adsterra et Google) :</strong></p>
+      <p>{{ t.cookie_why|safe }}</p>
+      <p>{{ t.cookie_partners|safe }}</p>
       <ul>
-        <li>ils affichent les annonces et évitent de vous montrer toujours les mêmes ;</li>
-        <li>ils peuvent utiliser des cookies et des informations techniques (adresse IP, type d'appareil et de navigateur) ;</li>
-        <li>ils mesurent l'efficacité des annonces et luttent contre la fraude.</li>
+        {% for item in t.cookie_li %}<li>{{ item }}</li>
+        {% endfor %}
       </ul>
-      <p><strong>Limiter les cookies :</strong> vous pouvez bloquer ou effacer les cookies tiers dans les réglages de votre navigateur (par exemple, dans Chrome : Paramètres → Confidentialité et sécurité → Cookies tiers).</p>
-      <p><a href="/confidentialite#cookies">Lire la politique de confidentialité</a></p>
+      <p>{{ t.cookie_limit|safe }}</p>
+      <p><a href="/confidentialite#cookies">{{ t.cookie_read }}</a></p>
     </div>
-    <button type="button" id="cookie-ok" class="btn btn-primary cookie-ok">OK</button>
-    <button type="button" id="cookie-more" class="cookie-more">En savoir plus</button>
+    <button type="button" id="cookie-ok" class="btn btn-primary cookie-ok">{{ t.ok }}</button>
+    <button type="button" id="cookie-more" class="cookie-more">{{ t.more }}</button>
   </div>
 
   <!-- Explication pour installer l'app sur iPhone / iPad -->
   <div id="ios-help" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="ios-help-title">
     <div class="modal-box">
-      <h3 id="ios-help-title">📲 Installer {{ site_name }} sur iPhone</h3>
+      <h3 id="ios-help-title">{{ t.ios_title }}</h3>
       <ol>
-        <li>Ouvrez ce site avec <strong>Safari</strong>.</li>
-        <li>Appuyez sur le bouton <strong>Partager</strong> <span class="ios-share">⬆️</span> en bas de l'écran.</li>
-        <li>Choisissez <strong>« Sur l'écran d'accueil »</strong>, puis <strong>Ajouter</strong>.</li>
+        <li>{{ t.ios_1|safe }}</li>
+        <li>{{ t.ios_2|safe }}</li>
+        <li>{{ t.ios_3|safe }}</li>
       </ol>
-      <button type="button" class="btn btn-primary modal-close" data-close="ios-help">J'ai compris</button>
+      <button type="button" class="btn btn-primary modal-close" data-close="ios-help">{{ t.ios_ok }}</button>
     </div>
   </div>
 
+  <!-- Textes utilisés par les scripts, dans la langue de la page -->
+  <script type="application/json" id="i18n">{{ t.js|tojson }}</script>
   <script src="{{ url_for('static', filename='site.js') }}"></script>
   {% block scripts %}{% endblock %}
 </body>

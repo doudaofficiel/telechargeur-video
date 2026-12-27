@@ -28,11 +28,14 @@
     return e;
   }
 
-  const NETWORK_ERROR = "Connexion impossible avec le serveur. Vérifiez votre connexion Internet, puis réessayez.";
+  const T = window.VF.T;
+  const fmt = (str, vals) => str.replace(/\{(\w)\}/g, (m, k) => (k in vals ? vals[k] : m));
+  const LANG_HEADER = { "X-Lang": document.documentElement.lang || "fr" };
+  const NETWORK_ERROR = T.network;
   // Lit la réponse JSON du serveur, même quand il renvoie une page d'erreur.
   async function readJson(res) {
     try { return await res.json(); }
-    catch { return { error: res.status >= 500 ? "Le serveur ne répond pas pour le moment. Réessayez dans quelques instants." : "Réponse inattendue du serveur." }; }
+    catch { return { error: res.status >= 500 ? T.server_down : T.unexpected }; }
   }
 
   function formatDuration(s) {
@@ -44,7 +47,7 @@
   }
   function formatSize(b) {
     if (!b) return "";
-    const u = ["o", "Ko", "Mo", "Go"]; let i = 0;
+    const u = T.units; let i = 0;
     while (b >= 1024 && i < u.length - 1) { b /= 1024; i++; }
     return `${b.toFixed(i ? 1 : 0)} ${u[i]}`;
   }
@@ -52,7 +55,7 @@
   // Bouton « Coller »
   $("paste-btn").addEventListener("click", async () => {
     try { input.value = (await navigator.clipboard.readText()).trim(); input.focus(); }
-    catch { input.focus(); showError("Votre navigateur bloque l'accès au presse-papiers : collez le lien avec Ctrl+V (ou appui long → Coller)."); }
+    catch { input.focus(); showError(T.clipboard); }
   });
 
   // Étape 1 : analyse du lien
@@ -64,19 +67,19 @@
     if (!url) return;
 
     busy = true; analyzeBtn.disabled = true;
-    loaderText.textContent = "Analyse de la vidéo en cours…";
+    loaderText.textContent = T.analyzing;
     show(loader);
     try {
       let res;
       try {
         res = await fetch("/api/info", {
           method: "POST",
-          headers: { "Content-Type": "application/json" },
+          headers: { "Content-Type": "application/json", ...LANG_HEADER },
           body: JSON.stringify({ url }),
         });
       } catch { throw new Error(NETWORK_ERROR); }
       const data = await readJson(res);
-      if (!res.ok) throw apiError(data, "Erreur inconnue.");
+      if (!res.ok) throw apiError(data, T.unknown);
 
       currentUrl = url;
       $("thumb").src = data.thumbnail || "";
@@ -107,17 +110,17 @@
   // Récupère le fichier depuis le serveur, avec la progression.
   async function fetchFile(type, signal, onStatus) {
     const params = new URLSearchParams({ url: currentUrl, type });
-    const busyTimer = setTimeout(() => onStatus("⏳ Beaucoup de demandes en ce moment : votre vidéo est en file d'attente et va être préparée…"), 10000);
+    const busyTimer = setTimeout(() => onStatus(T.queue), 10000);
     let res;
     try {
-      res = await fetch(`/api/download?${params}`, { signal });
+      res = await fetch(`/api/download?${params}`, { signal, headers: LANG_HEADER });
     } catch (err) {
       if (err.name === "AbortError") throw err;
       throw new Error(NETWORK_ERROR);
     } finally {
       clearTimeout(busyTimer);
     }
-    if (!res.ok) throw apiError(await readJson(res), "Le téléchargement a échoué.");
+    if (!res.ok) throw apiError(await readJson(res), T.dl_failed);
     const cd = res.headers.get("Content-Disposition") || "";
     let filename = "video";
     const star = cd.match(/filename\*=UTF-8''([^;]+)/i), plain = cd.match(/filename="?([^";]+)"?/i);
@@ -131,8 +134,8 @@
       if (done) break;
       chunks.push(value); received += value.length;
       onStatus(total
-        ? `Téléchargement : ${formatSize(received)} / ${formatSize(total)}`
-        : `Téléchargement : ${formatSize(received)}`, total ? received / total : null);
+        ? fmt(T.downloading_of, { a: formatSize(received), b: formatSize(total) })
+        : fmt(T.downloading, { a: formatSize(received) }), total ? received / total : null);
     }
     return { blob: new Blob(chunks), filename, size: received };
   }
@@ -158,10 +161,10 @@
     optionBtns.forEach((b) => { b.disabled = true; b.classList.toggle("active", b === btn); });
     const nameEl = btn.querySelector(".opt-name"), iconEl = btn.querySelector(".opt-icon");
     const oldName = nameEl.textContent, oldIcon = iconEl.innerHTML;
-    nameEl.textContent = "Préparation…";
+    nameEl.textContent = T.preparing_btn;
     iconEl.innerHTML = '<span class="btn-spinner"></span>';
     show(progress);
-    setProgress("Préparation du fichier sur le serveur… (cela peut prendre un moment pour les longues vidéos)", null);
+    setProgress(T.preparing_long, null);
 
     const type = btn.dataset.type;
     const controller = new AbortController();
@@ -175,20 +178,20 @@
         setProgress(text, ratio);
         if (withAd) $("hd-status").textContent = text;
       });
-      filePromise.then(() => { if (withAd) $("hd-status").textContent = "✅ Votre vidéo HD est prête !"; }, () => {});
+      filePromise.then(() => { if (withAd) $("hd-status").textContent = T.hd_ready; }, () => {});
       const [ok, file] = await Promise.all([gate, filePromise]);
       if (!ok) {
         hide(progress);
-        showError("Téléchargement HD annulé.", "Vous pouvez choisir « Vidéo normale », sans attente.", "warn");
+        showError(T.hd_cancel, T.hd_cancel_detail, "warn");
         return;
       }
       saveFile(file);
-      setProgress(`✅ Terminé : « ${file.filename} » (${formatSize(file.size)})`, 1);
+      setProgress(fmt(T.done, { f: file.filename, s: formatSize(file.size) }), 1);
       VF.offerInstall(installBanner);
     } catch (err) {
       hide(progress);
       if (err.name === "AbortError") {
-        showError("Téléchargement HD annulé.", "Vous pouvez choisir « Vidéo normale », sans attente.", "warn");
+        showError(T.hd_cancel, T.hd_cancel_detail, "warn");
       } else {
         closeHdModal();
         showError(err.message, err.detail, err.level);
@@ -216,20 +219,20 @@
       const cont = $("hd-continue"), confirmBox = $("hd-confirm");
       let left = VF.HD_SECONDS, finished = false;
       hide(confirmBox);
-      $("hd-status").textContent = "Préparation du fichier sur le serveur…";
+      $("hd-status").textContent = T.hd_status;
       cont.disabled = true;
-      cont.textContent = `Continuer dans ${left} s`;
+      cont.textContent = fmt(T.continue_in, { n: left });
       show(hdModal);
       VF.fillSlot($("ad-hd"), true);
 
       hdTimer = setInterval(() => {
         left -= 1;
-        if (left > 0) { cont.textContent = `Continuer dans ${left} s`; return; }
+        if (left > 0) { cont.textContent = fmt(T.continue_in, { n: left }); return; }
         clearInterval(hdTimer);
         finished = true;
         hide(confirmBox);
         cont.disabled = false;
-        cont.textContent = "Continuer ➜";
+        cont.textContent = T.continue;
       }, 1000);
 
       cont.onclick = () => { closeHdModal(); resolve(true); };

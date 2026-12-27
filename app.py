@@ -18,8 +18,10 @@ import urllib.request
 from collections import defaultdict, deque
 from urllib.parse import urlparse
 
-from flask import Flask, jsonify, render_template, request, send_file, abort, send_from_directory, redirect
+from flask import Flask, jsonify, render_template, request, send_file, abort, send_from_directory, redirect, g
 import yt_dlp
+
+from i18n import LANGS, DEFAULT_LANG, T as TEXTS, translate_error
 
 app = Flask(__name__)
 
@@ -113,9 +115,25 @@ def redirect_old_address():
     return None
 
 
+def _fill_site(obj):
+    """Remplace {site} par le nom du site dans tous les textes traduits."""
+    if isinstance(obj, str):
+        return obj.replace("{site}", SITE_NAME)
+    if isinstance(obj, list):
+        return [_fill_site(x) for x in obj]
+    if isinstance(obj, dict):
+        return {k: _fill_site(v) for k, v in obj.items()}
+    return obj
+
+
+TEXTS = _fill_site(TEXTS)
+
+
 @app.context_processor
 def inject_globals():
+    lang = getattr(g, "lang", DEFAULT_LANG)
     return {"site_name": SITE_NAME, "contact_email": CONTACT_EMAIL,
+            "lang": lang, "t": TEXTS[lang], "langs": LANGS,
             "canonical_base": canonical_base(),
             "adsense_client": ADSENSE_CLIENT,
             "year": time.strftime("%Y"), "ads": sorted(ADS),
@@ -298,9 +316,34 @@ def security_headers(response):
     return response
 
 
+@app.after_request
+def translate_api_errors(response):
+    """Traduit les messages d'erreur de l'API dans la langue de la page (en-tête X-Lang)."""
+    lang = request.headers.get("X-Lang", DEFAULT_LANG)
+    if (lang != DEFAULT_LANG and lang in LANGS and request.path.startswith("/api/")
+            and response.status_code >= 400 and response.is_json and not response.direct_passthrough):
+        data = response.get_json(silent=True)
+        if isinstance(data, dict):
+            for key in ("error", "detail"):
+                if isinstance(data.get(key), str):
+                    data[key] = translate_error(data[key], lang)
+            response.set_data(app.json.dumps(data))
+    return response
+
+
 # ---------------------------------------------------------------- Pages
 @app.route("/")
 def index():
+    g.lang = DEFAULT_LANG
+    return render_template("index.html")
+
+
+@app.route("/<lang>/")
+def index_lang(lang):
+    """Page d'accueil traduite : /en/, /es/, /pt/."""
+    if lang not in LANGS or lang == DEFAULT_LANG:
+        abort(404)
+    g.lang = lang
     return render_template("index.html")
 
 
@@ -400,7 +443,7 @@ def robots_txt():
 @app.route("/sitemap.xml")
 def sitemap_xml():
     base = canonical_base()
-    pages = ["/", "/a-propos", "/contact", "/conditions-utilisation", "/confidentialite", "/mentions-legales"]
+    pages = [info["path"] for info in LANGS.values()] + ["/a-propos", "/contact", "/conditions-utilisation", "/confidentialite", "/mentions-legales"]
     urls = "".join(f"<url><loc>{base}{p}</loc></url>" for p in pages)
     xml = ('<?xml version="1.0" encoding="UTF-8"?>'
            '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + urls + "</urlset>")

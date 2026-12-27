@@ -4,6 +4,10 @@ window.VF = (() => {
   const $ = (id) => document.getElementById(id);
   const ADS = (document.body.dataset.ads || "").split(",").filter(Boolean);
   const HD_SECONDS = Number(document.body.dataset.hdSeconds) || 5;
+  // Textes dans la langue de la page (fournis par le serveur dans <script id="i18n">)
+  const T = (() => {
+    try { return JSON.parse($("i18n").textContent) || {}; } catch { return {}; }
+  })();
   const store = {
     get(k) { try { return localStorage.getItem(k); } catch { return null; } },
     set(k, v) { try { localStorage.setItem(k, v); } catch { /* navigation privée */ } },
@@ -66,7 +70,7 @@ window.VF = (() => {
     const [w, h] = SIZES[slot] || [300, 250];
     frame = document.createElement("iframe");
     frame.src = "/pub/" + slot;
-    frame.title = "Publicité";
+    frame.title = T.ad || "Publicité";
     frame.setAttribute("scrolling", "no");
     frame.style.width = w ? w + "px" : "100%";
     frame.style.height = h + "px";
@@ -168,10 +172,10 @@ window.VF = (() => {
   function offerInstall(bannerEl) {
     if (!bannerEl || !canOffer()) return;
     bannerEl.querySelector(".install-text").textContent = isIOS && !deferredPrompt
-      ? "Ajoutez-la à votre écran d'accueil : appuyez sur « Installer » pour voir comment."
-      : "Téléchargez plus vite la prochaine fois, directement depuis votre écran d'accueil.";
+      ? T.install_ios
+      : T.install_other;
     bannerEl.classList.remove("hidden");
   }
 
-  return { has, fillSlot, clearSlot, adsAllowed, openModal, closeModal, install, later, offerInstall, HD_SECONDS };
+  return { T, has, fillSlot, clearSlot, adsAllowed, openModal, closeModal, install, later, offerInstall, HD_SECONDS };
 })();

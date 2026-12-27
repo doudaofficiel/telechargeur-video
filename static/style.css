@@ -182,3 +182,34 @@ details p { margin: 0; padding: 0 20px 18px; color: var(--muted); }
 .cookie-details p { font-size: .86rem; margin: 0 0 8px; }
 .cookie-details ul { margin: 0 0 8px; padding-left: 1.1rem; }
 .ad-row-last { padding-bottom: 40px; }
+
+/* ---------- Sélecteur de langue ---------- */
+.topbar-right { display: flex; align-items: center; gap: .6rem; margin-left: auto; }
+.nav + .topbar-right { margin-left: 1.2rem; }
+.topbar-right .install-top { margin: 0; }
+details.lang-menu { position: relative; background: none; border: 0; margin: 0; border-radius: 0; }
+details.lang-menu summary { padding: 7px 12px; border-radius: 999px; border: 1px solid #ffffff33; background: var(--bg2); font-size: .85rem; font-weight: 700; white-space: nowrap; }
+details.lang-menu summary::after { content: none; }
+details.lang-menu[open] summary::after { content: none; }
+.lang-list { position: absolute; right: 0; top: calc(100% + 6px); min-width: 150px; background: var(--card); border: 1px solid #ffffff22; border-radius: 12px; padding: 6px; box-shadow: 0 12px 30px #0008; z-index: 20; }
+.lang-list a { display: block; padding: 9px 12px; border-radius: 8px; color: var(--text); }
+.lang-list a:hover { background: var(--bg2); text-decoration: none; }
+.lang-list a[aria-current] { color: var(--primary2); font-weight: 700; }
+
+/* ---------- Pourquoi / Fonctions / Conseils ---------- */
+.section-intro { padding-top: 10px; }
+.intro-card { background: var(--card); border: 1px solid #ffffff10; border-radius: var(--radius); padding: 30px; }
+.intro-card p { color: #cfd3ec; margin: 0 0 1rem; }
+.intro-card p:last-child { margin-bottom: 0; }
+.func-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+@media (max-width: 900px) { .func-grid { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 480px) { .func-grid { gap: 10px; } .func { padding: 16px; } }
+.func { background: var(--card); border: 1px solid #ffffff10; border-radius: var(--radius); padding: 22px; }
+.func-icon { width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; font-size: 1.3rem; background: #6c5ce726; margin-bottom: .6rem; }
+.func h3 { margin: 0 0 .35rem; font-size: 1rem; }
+.func p { margin: 0; color: var(--muted); font-size: .9rem; }
+.tips { list-style: none; counter-reset: tip; padding: 0; margin: 0; display: grid; gap: 12px; }
+.tips li { counter-increment: tip; position: relative; background: var(--card); border: 1px solid #ffffff10; border-radius: 12px; padding: 18px 18px 18px 62px; }
+.tips li::before { content: counter(tip); position: absolute; left: 18px; top: 18px; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; background: linear-gradient(135deg, var(--primary), var(--primary2)); }
+.tips strong { display: block; margin-bottom: .2rem; }
+.tips span { color: var(--muted); }
