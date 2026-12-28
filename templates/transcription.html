@@ -1,0 +1,119 @@
+{% extends "base.html" %}
+{% block title %}Transcrire une vidéo en texte gratuitement – {{ site_name }}{% endblock %}
+{% block description %}Transformez la parole d'une vidéo ou d'un audio en texte et en sous-titres (.srt), gratuitement et sans inscription. La transcription se fait sur votre appareil : votre fichier n'est pas envoyé sur Internet.{% endblock %}
+{% block content %}
+
+<section class="hero hero-tool">
+  <div class="container">
+    <h1>Transcrire une vidéo <span class="accent">en texte</span></h1>
+    <p class="lead">Choisissez une vidéo ou un audio : les paroles sont écrites automatiquement, prêtes à copier ou à enregistrer en sous-titres.</p>
+
+    <div class="card" id="tool">
+      {% include "partials/outils_rapides.html" %}
+
+      <label class="file-drop" id="tr-drop">
+        <input type="file" id="tr-file" accept="video/*,audio/*">
+        <span class="file-drop-icon">🎙️</span>
+        <strong>Choisir une vidéo ou un audio</strong>
+        <span class="muted">10 minutes et 200 Mo maximum. Votre fichier reste sur votre appareil : il n'est pas envoyé sur Internet.</span>
+      </label>
+      <p id="tr-file-name" class="tr-file-name hidden"></p>
+
+      <div class="tr-settings">
+        <label>Langue parlée
+          <select id="tr-lang">
+            <option value="french">Français</option>
+            <option value="english">Anglais</option>
+            <option value="spanish">Espagnol</option>
+            <option value="portuguese">Portugais</option>
+            <option value="arabic">Arabe</option>
+            <option value="">Détection automatique</option>
+          </select>
+        </label>
+        <label>Qualité
+          <select id="tr-model">
+            <option value="rapide">Rapide (environ 50 Mo à charger)</option>
+            <option value="precis">Précise (environ 85 Mo à charger)</option>
+          </select>
+        </label>
+      </div>
+      <p class="hint">ℹ️ La première utilisation télécharge l'outil de transcription une seule fois (de préférence en Wi-Fi). Ensuite, il reste enregistré dans votre navigateur.</p>
+
+      <button type="button" id="tr-start" class="btn btn-primary tool-btn" disabled>📝 Lancer la transcription</button>
+
+      <div id="tr-error" class="alert hidden"></div>
+
+      <div id="tr-progress" class="progress hidden">
+        <div class="progress-bar"><div id="tr-fill"></div></div>
+        <p id="tr-status" class="muted"></p>
+      </div>
+
+      <div id="tr-result" class="tr-result hidden">
+        <h3>Texte de la vidéo</h3>
+        <textarea id="tr-text" rows="10" spellcheck="true" aria-label="Texte transcrit"></textarea>
+        <p class="hint">Vous pouvez corriger le texte directement dans la case avant de le copier.</p>
+        <div class="tr-actions">
+          <button type="button" id="tr-copy" class="btn btn-ghost">📋 Copier</button>
+          <button type="button" id="tr-txt" class="btn btn-ghost">⬇ Texte (.txt)</button>
+          <button type="button" id="tr-srt" class="btn btn-primary">⬇ Sous-titres (.srt)</button>
+        </div>
+      </div>
+
+      {% if "haut" in ads %}
+      <div class="ad" data-slot="haut" data-auto><span class="ad-label">Publicité</span></div>
+      {% endif %}
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container narrow">
+    <div class="intro-card">
+      <h2 class="section-title">Une transcription gratuite et privée</h2>
+      <p>Cet outil utilise Whisper, un modèle de reconnaissance de la parole libre et gratuit, directement dans votre navigateur. Votre vidéo n'est jamais envoyée sur un serveur : c'est votre téléphone ou votre ordinateur qui fait le travail. C'est idéal pour transcrire une interview, un cours, une réunion, une vidéo pour les réseaux sociaux ou un message vocal.</p>
+      <p>Le résultat peut être copié, corrigé, enregistré en texte simple ou en fichier de sous-titres <strong>.srt</strong>, accepté par la plupart des logiciels de montage (CapCut, VN, Premiere…) et par YouTube ou Facebook.</p>
+    </div>
+  </div>
+</section>
+
+<section class="section section-alt">
+  <div class="container">
+    <h2 class="section-title">Comment ça marche ?</h2>
+    <div class="steps">
+      <div class="step"><div class="step-num">1</div><h3>Choisissez le fichier</h3><p>Une vidéo ou un audio de votre appareil (MP4, MOV, MP3, M4A, WAV…), de 10 minutes maximum.</p></div>
+      <div class="step"><div class="step-num">2</div><h3>Indiquez la langue</h3><p>Choisissez la langue parlée et la qualité, puis appuyez sur « Lancer la transcription ».</p></div>
+      <div class="step"><div class="step-num">3</div><h3>Récupérez le texte</h3><p>Copiez le texte ou enregistrez-le en .txt ou en sous-titres .srt.</p></div>
+    </div>
+  </div>
+</section>
+
+{% if "avant-faq" in ads %}
+<div class="container ad-row">
+  <div class="ad" data-slot="avant-faq" data-auto><span class="ad-label">Publicité</span></div>
+</div>
+{% endif %}
+
+<section class="section">
+  <div class="container narrow">
+    <h2 class="section-title">Questions fréquentes</h2>
+    <details><summary>La transcription est-elle vraiment gratuite ?</summary>
+      <p>Oui, sans inscription et sans limite de nombre. Seule la durée par fichier est limitée à 10 minutes pour que l'outil reste rapide sur les téléphones.</p></details>
+    <details><summary>Mon fichier est-il envoyé sur Internet ?</summary>
+      <p>Non. La transcription se fait entièrement sur votre appareil. Seul l'outil de transcription lui-même est téléchargé, une seule fois, depuis Internet.</p></details>
+    <details><summary>Combien de temps ça prend ?</summary>
+      <p>Cela dépend de votre appareil. Sur un ordinateur ou un téléphone récent, quelques dizaines de secondes à quelques minutes. Sur un téléphone plus ancien, cela peut prendre plus longtemps : gardez la page ouverte pendant la transcription.</p></details>
+    <details><summary>Quelle différence entre « Rapide » et « Précise » ?</summary>
+      <p>La qualité « Précise » fait moins d'erreurs, surtout en français, mais demande un téléchargement plus lourd la première fois et un peu plus de temps. « Rapide » convient bien quand le son est clair.</p></details>
+    <details><summary>Le texte contient des erreurs, pourquoi ?</summary>
+      <p>La reconnaissance est moins fiable avec de la musique forte, du bruit, plusieurs personnes qui parlent en même temps ou certaines langues locales. Choisissez la bonne langue, essayez la qualité « Précise », puis corrigez le texte dans la case avant de l'enregistrer.</p></details>
+    <details><summary>À quoi sert le fichier .srt ?</summary>
+      <p>C'est un fichier de sous-titres avec le minutage de chaque phrase. Importez-le dans votre application de montage, ou sur YouTube ou Facebook, pour afficher les sous-titres sous la vidéo.</p></details>
+  </div>
+</section>
+
+{% include "partials/autres_outils.html" %}
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='transcribe.js') }}"></script>
+{% endblock %}

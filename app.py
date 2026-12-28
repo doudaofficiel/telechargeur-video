@@ -394,6 +394,11 @@ def outil_capture():
     return render_template("capture.html")
 
 
+@app.route("/transcription")
+def outil_transcription():
+    return render_template("transcription.html")
+
+
 # ---------------------------------------------------------------- Application installable
 @app.route("/manifest.webmanifest")
 def manifest():
@@ -465,7 +470,7 @@ def robots_txt():
 @app.route("/sitemap.xml")
 def sitemap_xml():
     base = canonical_base()
-    pages = [info["path"] for info in LANGS.values()] + ["/miniature", "/capture-image", "/a-propos", "/contact", "/conditions-utilisation", "/confidentialite", "/mentions-legales"]
+    pages = [info["path"] for info in LANGS.values()] + ["/miniature", "/capture-image", "/transcription", "/a-propos", "/contact", "/conditions-utilisation", "/confidentialite", "/mentions-legales"]
     urls = "".join(f"<url><loc>{base}{p}</loc></url>" for p in pages)
     xml = ('<?xml version="1.0" encoding="UTF-8"?>'
            '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + urls + "</urlset>")

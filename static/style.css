@@ -246,3 +246,14 @@ a.tool-btn:hover { text-decoration: none; }
 .tool-pills a { padding: 8px 14px; border-radius: 999px; background: var(--bg2); border: 1px solid #ffffff22; color: var(--text); font-size: .9rem; font-weight: 600; white-space: nowrap; }
 .tool-pills a:hover { border-color: var(--primary2); text-decoration: none; }
 .tool-pills a.active { background: linear-gradient(135deg, var(--primary), var(--primary2)); border-color: transparent; color: #fff; }
+.tr-file-name { text-align: center; margin: 10px 0 0; font-weight: 600; word-break: break-all; }
+.tr-settings { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 16px; }
+@media (max-width: 560px) { .tr-settings { grid-template-columns: 1fr; } }
+.tr-settings label { display: flex; flex-direction: column; gap: 6px; font-size: .9rem; color: var(--muted); font-weight: 600; }
+.tr-settings select { padding: 12px; border-radius: 10px; border: 1px solid #ffffff22; background: var(--bg2); color: var(--text); font: inherit; }
+#tr-start { display: block; }
+.tr-result { margin-top: 20px; }
+.tr-result h3 { margin: 0 0 10px; }
+.tr-result textarea { width: 100%; padding: 14px; border-radius: 12px; border: 1px solid #ffffff22; background: var(--bg2); color: var(--text); font: inherit; line-height: 1.55; resize: vertical; }
+.tr-actions { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-top: 10px; }
+.tr-actions .btn { flex: 1 1 150px; }
