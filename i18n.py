@@ -151,6 +151,14 @@ T["fr"] = {
 
     # Bas de page
     "footer_tagline": "Un outil simple et gratuit pour enregistrer les vidéos que vous avez le droit de télécharger.",
+    "f_tools": "Outils",
+    "tools_title": "Les outils {site}",
+    "tools_sub": "Gratuits, sans inscription, sur téléphone comme sur ordinateur.",
+    "tools": [
+        ["/", "⬇", "Télécharger une vidéo", "En HD, en qualité normale ou en MP3, à partir du lien.", "Vidéo"],
+        ["/miniature", "🖼️", "Télécharger la miniature", "L'image de couverture d'une vidéo, en haute qualité.", "Miniature"],
+        ["/capture-image", "📸", "Capturer une image d'une vidéo", "Enregistrez un moment précis de votre vidéo en photo.", "Capture d'image"],
+    ],
     "f_site": "Le site",
     "f_how": "Comment ça marche",
     "f_formats": "Formats disponibles",
@@ -341,6 +349,14 @@ T["en"] = {
     "resume": "Resume",
 
     "footer_tagline": "A simple, free tool to save the videos you have the right to download.",
+    "f_tools": "Tools",
+    "tools_title": "{site} tools",
+    "tools_sub": "Free, no sign-up, on phone and computer.",
+    "tools": [
+        ["/en/", "⬇", "Download a video", "In HD, standard quality or MP3, from its link.", "Video"],
+        ["/miniature", "🖼️", "Download the thumbnail", "A video's cover image, in high quality.", "Thumbnail"],
+        ["/capture-image", "📸", "Capture a frame from a video", "Save a precise moment of your video as a photo.", "Frame capture"],
+    ],
     "f_site": "The site",
     "f_how": "How it works",
     "f_formats": "Available formats",
@@ -528,6 +544,14 @@ T["es"] = {
     "resume": "Seguir",
 
     "footer_tagline": "Una herramienta sencilla y gratuita para guardar los vídeos que tienes derecho a descargar.",
+    "f_tools": "Herramientas",
+    "tools_title": "Las herramientas de {site}",
+    "tools_sub": "Gratis, sin registro, en el teléfono y en el ordenador.",
+    "tools": [
+        ["/es/", "⬇", "Descargar un vídeo", "En HD, calidad normal o MP3, desde su enlace.", "Vídeo"],
+        ["/miniature", "🖼️", "Descargar la miniatura", "La imagen de portada de un vídeo, en alta calidad.", "Miniatura"],
+        ["/capture-image", "📸", "Capturar una imagen de un vídeo", "Guarda un momento exacto de tu vídeo como foto.", "Captura"],
+    ],
     "f_site": "El sitio",
     "f_how": "Cómo funciona",
     "f_formats": "Formatos disponibles",
@@ -715,6 +739,14 @@ T["pt"] = {
     "resume": "Voltar",
 
     "footer_tagline": "Uma ferramenta simples e gratuita para salvar os vídeos que você tem o direito de baixar.",
+    "f_tools": "Ferramentas",
+    "tools_title": "As ferramentas do {site}",
+    "tools_sub": "Grátis, sem cadastro, no celular e no computador.",
+    "tools": [
+        ["/pt/", "⬇", "Baixar um vídeo", "Em HD, qualidade normal ou MP3, a partir do link.", "Vídeo"],
+        ["/miniature", "🖼️", "Baixar a miniatura", "A imagem de capa de um vídeo, em alta qualidade.", "Miniatura"],
+        ["/capture-image", "📸", "Capturar uma imagem de um vídeo", "Salve um momento exato do seu vídeo como foto.", "Captura"],
+    ],
     "f_site": "O site",
     "f_how": "Como funciona",
     "f_formats": "Formatos disponíveis",
@@ -831,6 +863,9 @@ API_ERRORS = {
         "en": "Playlists are not supported. Paste the link of a single video.",
         "es": "Las listas de reproducción no son compatibles. Pega el enlace de un solo vídeo.",
         "pt": "Playlists não são compatíveis. Cole o link de um único vídeo."},
+    "Impossible de récupérer cette image. Réessayez.": {
+        "en": "Unable to get this image. Try again.", "es": "No se puede obtener esta imagen. Inténtalo de nuevo.",
+        "pt": "Não foi possível obter esta imagem. Tente de novo."},
     "Cette vidéo est trop longue pour être téléchargée ici.": {
         "en": "This video is too long to download here.",
         "es": "Este vídeo es demasiado largo para descargarlo aquí.",

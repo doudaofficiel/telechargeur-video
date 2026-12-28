@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+{% block title %}Télécharger la miniature d'une vidéo – {{ site_name }}{% endblock %}
+{% block description %}Récupérez gratuitement l'image de couverture (miniature) d'une vidéo en haute qualité, à partir de son lien. Sans inscription, sur téléphone et ordinateur.{% endblock %}
+{% block content %}
+
+<section class="hero hero-tool">
+  <div class="container">
+    <h1>Télécharger la <span class="accent">miniature</span> d'une vidéo</h1>
+    <p class="lead">Collez le lien d'une vidéo pour afficher son image de couverture et l'enregistrer en haute qualité.</p>
+
+    <div class="card" id="tool">
+      {% include "partials/outils_rapides.html" %}
+      <form id="thumb-form" class="url-form" autocomplete="off">
+        <input type="url" id="thumb-url" placeholder="Collez le lien de la vidéo ici… (https://…)" required>
+        <button type="submit" id="thumb-btn" class="btn btn-primary">Afficher</button>
+      </form>
+      <p class="hint">En utilisant ce service, vous acceptez nos <a href="/conditions-utilisation">conditions d'utilisation</a>.</p>
+
+      <div id="thumb-loader" class="loader hidden">
+        <div class="spinner"></div>
+        <p>Recherche de la miniature…</p>
+      </div>
+      <div id="thumb-error" class="alert hidden"></div>
+
+      <div id="thumb-result" class="tool-result hidden">
+        <img id="thumb-img" class="tool-preview" alt="Miniature de la vidéo" referrerpolicy="no-referrer">
+        <p id="thumb-title" class="muted tool-caption"></p>
+        <a id="thumb-dl" class="btn btn-primary tool-btn" href="#">⬇ Enregistrer l'image</a>
+      </div>
+
+      {% if "haut" in ads %}
+      <div class="ad" data-slot="haut" data-auto><span class="ad-label">Publicité</span></div>
+      {% endif %}
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container narrow">
+    <div class="intro-card">
+      <h2 class="section-title">À quoi sert la miniature ?</h2>
+      <p>La miniature est l'image qui s'affiche avant de lancer une vidéo. Elle résume souvent le sujet en un coup d'œil. Cet outil vous permet de la récupérer en grand format, par exemple pour retrouver la couverture de <strong>votre propre vidéo</strong>, préparer une présentation, illustrer un article qui parle de la vidéo ou garder un souvenir visuel.</p>
+      <p>L'outil fonctionne avec la plupart des sites de vidéos publiques pris en charge par {{ site_name }}. La qualité de l'image dépend de ce que le site d'origine propose : souvent 720p ou 1080p.</p>
+    </div>
+  </div>
+</section>
+
+<section class="section section-alt">
+  <div class="container">
+    <h2 class="section-title">Comment ça marche ?</h2>
+    <div class="steps">
+      <div class="step"><div class="step-num">1</div><h3>Copiez le lien</h3><p>Dans l'application ou le navigateur, appuyez sur « Partager » → « Copier le lien » de la vidéo.</p></div>
+      <div class="step"><div class="step-num">2</div><h3>Collez et affichez</h3><p>Collez le lien ci-dessus puis appuyez sur « Afficher » : la miniature apparaît en grand.</p></div>
+      <div class="step"><div class="step-num">3</div><h3>Enregistrez</h3><p>Appuyez sur « Enregistrer l'image » : elle arrive dans vos téléchargements ou votre galerie.</p></div>
+    </div>
+  </div>
+</section>
+
+{% if "avant-faq" in ads %}
+<div class="container ad-row">
+  <div class="ad" data-slot="avant-faq" data-auto><span class="ad-label">Publicité</span></div>
+</div>
+{% endif %}
+
+<section class="section">
+  <div class="container narrow">
+    <h2 class="section-title">Questions fréquentes</h2>
+    <details><summary>L'outil est-il gratuit ?</summary>
+      <p>Oui, entièrement gratuit et sans inscription.</p></details>
+    <details><summary>Ai-je le droit de réutiliser une miniature ?</summary>
+      <p>Une miniature est une image protégée par le droit d'auteur, comme la vidéo elle-même. Vous pouvez librement récupérer celle de vos propres vidéos. Pour celle d'une autre personne, demandez-lui son accord avant de la republier, ou limitez-vous à un usage personnel.</p></details>
+    <details><summary>Pourquoi aucune miniature ne s'affiche ?</summary>
+      <p>La vidéo est peut-être privée, supprimée ou hébergée sur un site non pris en charge (comme YouTube ou Instagram). Vérifiez le lien et réessayez.</p></details>
+    <details><summary>Dans quel format l'image est-elle enregistrée ?</summary>
+      <p>Dans le format fourni par le site d'origine, le plus souvent JPG ou WEBP. Ces deux formats s'ouvrent dans la galerie de votre téléphone et sur ordinateur.</p></details>
+    <details><summary>Gardez-vous une copie des images ?</summary>
+      <p>Non. L'image passe par notre serveur uniquement le temps de vous l'envoyer, puis elle n'est pas conservée.</p></details>
+  </div>
+</section>
+
+{% include "partials/autres_outils.html" %}
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='tools.js') }}"></script>
+{% endblock %}

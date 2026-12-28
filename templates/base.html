@@ -58,6 +58,12 @@
         <a href="/a-propos">{{ t.f_about }}{{ t.fr_only }}</a>
       </div>
       <div>
+        <h4>{{ t.f_tools }}</h4>
+        {% for href, icon, title, text, short in t.tools %}
+        <a href="{{ href }}">{{ title }}{% if href != langs[lang].path %}{{ t.fr_only }}{% endif %}</a>
+        {% endfor %}
+      </div>
+      <div>
         <h4>{{ t.f_legal }}</h4>
         <a href="/conditions-utilisation">{{ t.f_terms }}{{ t.fr_only }}</a>
         <a href="/confidentialite">{{ t.f_privacy }}{{ t.fr_only }}</a>

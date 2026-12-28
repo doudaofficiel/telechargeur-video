@@ -1,0 +1,18 @@
+<!-- ============ AUTRES OUTILS ============ -->
+<section id="outils" class="section section-alt">
+  <div class="container">
+    <h2 class="section-title">{{ t.tools_title }}</h2>
+    <p class="section-sub">{{ t.tools_sub }}</p>
+    <div class="tools-grid">
+      {% for href, icon, title, text, short in t.tools %}
+      {% if href != request.path %}
+      <a class="tool-card" href="{{ href }}">
+        <span class="func-icon">{{ icon }}</span>
+        <strong>{{ title }}{% if href != langs[lang].path %}{{ t.fr_only }}{% endif %}</strong>
+        <span class="muted">{{ text }}</span>
+      </a>
+      {% endif %}
+      {% endfor %}
+    </div>
+  </div>
+</section>

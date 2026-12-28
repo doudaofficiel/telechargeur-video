@@ -1,0 +1,6 @@
+<!-- Boutons des outils, juste sous la case (visibles tout de suite) -->
+<nav class="tool-pills" aria-label="{{ t.f_tools }}">
+  {% for href, icon, title, text, short in t.tools %}
+  <a href="{{ href }}"{% if href == request.path %} class="active" aria-current="page"{% endif %}>{{ icon }} {{ short }}</a>
+  {% endfor %}
+</nav>

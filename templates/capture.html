@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+{% block title %}Capturer une image d'une vidéo – {{ site_name }}{% endblock %}
+{% block description %}Choisissez un moment précis dans une vidéo de votre téléphone et enregistrez-le en photo (PNG). Gratuit, sans inscription : la vidéo ne quitte pas votre appareil.{% endblock %}
+{% block content %}
+
+<section class="hero hero-tool">
+  <div class="container">
+    <h1>Capturer une <span class="accent">image</span> d'une vidéo</h1>
+    <p class="lead">Ouvrez une vidéo de votre appareil, arrêtez-la au bon moment et enregistrez cette image en photo.</p>
+
+    <div class="card" id="tool">
+      {% include "partials/outils_rapides.html" %}
+      <label class="file-drop" id="cap-drop">
+        <input type="file" id="cap-file" accept="video/*">
+        <span class="file-drop-icon">🎞️</span>
+        <strong>Choisir une vidéo</strong>
+        <span class="muted">MP4, MOV, WEBM… La vidéo reste sur votre appareil : elle n'est pas envoyée sur Internet.</span>
+      </label>
+
+      <div id="cap-error" class="alert hidden"></div>
+
+      <div id="cap-editor" class="hidden">
+        <video id="cap-video" class="tool-video" controls playsinline preload="metadata"></video>
+        <div class="cap-controls">
+          <button type="button" class="btn btn-ghost btn-mini" data-step="-1">⏪ −1 s</button>
+          <button type="button" class="btn btn-ghost btn-mini" data-step="-0.1">◀ −0,1 s</button>
+          <span id="cap-time" class="cap-time">0:00.0</span>
+          <button type="button" class="btn btn-ghost btn-mini" data-step="0.1">+0,1 s ▶</button>
+          <button type="button" class="btn btn-ghost btn-mini" data-step="1">+1 s ⏩</button>
+        </div>
+        <button type="button" id="cap-shot" class="btn btn-primary tool-btn">📸 Capturer cette image</button>
+        <button type="button" id="cap-other" class="reset-link">↻ Choisir une autre vidéo</button>
+      </div>
+
+      <div id="cap-results" class="cap-results hidden">
+        <h3>Vos captures</h3>
+        <div id="cap-list" class="cap-list"></div>
+      </div>
+
+      {% if "haut" in ads %}
+      <div class="ad" data-slot="haut" data-auto><span class="ad-label">Publicité</span></div>
+      {% endif %}
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container narrow">
+    <div class="intro-card">
+      <h2 class="section-title">Une photo nette, au moment exact</h2>
+      <p>Faire une capture d'écran pendant une vidéo donne souvent une image floue, coupée ou avec les boutons du lecteur par-dessus. Cet outil enregistre l'image <strong>exacte</strong> de la vidéo, à sa taille d'origine, sans aucun élément ajouté. Vous pouvez avancer image par image (0,1 seconde) pour tomber sur le bon moment.</p>
+      <p>Tout se passe dans votre navigateur : la vidéo n'est jamais envoyée sur nos serveurs. L'outil est donc rapide, fonctionne même avec de grosses vidéos et ne consomme pas vos données mobiles.</p>
+    </div>
+  </div>
+</section>
+
+<section class="section section-alt">
+  <div class="container">
+    <h2 class="section-title">Comment ça marche ?</h2>
+    <div class="steps">
+      <div class="step"><div class="step-num">1</div><h3>Choisissez la vidéo</h3><p>Appuyez sur « Choisir une vidéo » et sélectionnez-la dans votre galerie ou vos fichiers.</p></div>
+      <div class="step"><div class="step-num">2</div><h3>Trouvez le moment</h3><p>Lancez la lecture, mettez en pause, puis ajustez avec les boutons −0,1 s et +0,1 s.</p></div>
+      <div class="step"><div class="step-num">3</div><h3>Capturez</h3><p>Appuyez sur « Capturer cette image », puis sur « Enregistrer » sous la capture.</p></div>
+    </div>
+  </div>
+</section>
+
+{% if "avant-faq" in ads %}
+<div class="container ad-row">
+  <div class="ad" data-slot="avant-faq" data-auto><span class="ad-label">Publicité</span></div>
+</div>
+{% endif %}
+
+<section class="section">
+  <div class="container narrow">
+    <h2 class="section-title">Questions fréquentes</h2>
+    <details><summary>Ma vidéo est-elle envoyée sur Internet ?</summary>
+      <p>Non. La vidéo est lue directement par votre navigateur, sur votre appareil. Rien n'est envoyé à {{ site_name }}.</p></details>
+    <details><summary>Quelle est la qualité de l'image ?</summary>
+      <p>L'image a la même taille que la vidéo : une vidéo 1080p donne une photo de 1920 × 1080 pixels. Elle est enregistrée en PNG, sans perte de qualité.</p></details>
+    <details><summary>Puis-je faire plusieurs captures ?</summary>
+      <p>Oui, autant que vous voulez. Chaque capture s'ajoute à la liste « Vos captures » avec son propre bouton « Enregistrer ».</p></details>
+    <details><summary>Pourquoi ma vidéo ne s'ouvre pas ?</summary>
+      <p>Certains formats ne sont pas lus par tous les navigateurs (par exemple certaines vidéos HEVC sur Android). Essayez avec Chrome, ou convertissez d'abord la vidéo en MP4.</p></details>
+    <details><summary>Où se trouve la photo enregistrée ?</summary>
+      <p>Dans le dossier « Téléchargements » de votre appareil. Sur iPhone, appuyez longuement sur la capture puis choisissez « Enregistrer dans Photos ».</p></details>
+  </div>
+</section>
+
+{% include "partials/autres_outils.html" %}
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='tools.js') }}"></script>
+{% endblock %}

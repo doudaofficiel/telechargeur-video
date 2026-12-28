@@ -23,6 +23,7 @@
       </form>
       <p class="supported">{{ t.supported }}</p>
       <p class="hint">{{ t.hint_terms|safe }}</p>
+      {% include "partials/outils_rapides.html" %}
 
       {% if "haut" in ads %}
       <div class="ad" data-slot="haut" data-auto><span class="ad-label">{{ t.ad_label }}</span></div>
@@ -130,6 +131,8 @@
     </div>
   </div>
 </section>
+
+{% include "partials/autres_outils.html" %}
 
 {% if "bandeau-mobile" in ads or "bandeau-pc" in ads %}
 <div class="container ad-row">

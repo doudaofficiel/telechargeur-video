@@ -7,6 +7,7 @@ Lancement :  python app.py   puis ouvrir http://localhost:5000
 import ipaddress
 import os
 import re
+import secrets
 import shutil
 import socket
 import tempfile
@@ -297,6 +298,17 @@ def cleanup_old_files(max_age=3600):
             pass
 
 
+_CODE_CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"   # sans 0/O ni 1/I, pour éviter les confusions
+
+
+def mamitik_filename(ext: str) -> str:
+    """Nom de fichier propre et unique : Mamitik_AAAAMMJJ_HHMMSS_CODE.ext
+    (date et heure UTC = heure de Ouagadougou, + 4 caractères au hasard)."""
+    code = "".join(secrets.choice(_CODE_CHARS) for _ in range(4))
+    brand = re.sub(r"[^A-Za-z0-9-]", "", SITE_NAME) or "Mamitik"
+    return f"{brand}_{time.strftime('%Y%m%d_%H%M%S', time.gmtime())}_{code}{ext}"
+
+
 def safe_filename(name: str) -> str:
     name = re.sub(r'[\\/:*?"<>|\r\n\t]+', " ", name).strip()
     return (name[:120] or "video")
@@ -372,6 +384,16 @@ def mentions():
     return render_template("mentions.html")
 
 
+@app.route("/miniature")
+def outil_miniature():
+    return render_template("miniature.html")
+
+
+@app.route("/capture-image")
+def outil_capture():
+    return render_template("capture.html")
+
+
 # ---------------------------------------------------------------- Application installable
 @app.route("/manifest.webmanifest")
 def manifest():
@@ -443,7 +465,7 @@ def robots_txt():
 @app.route("/sitemap.xml")
 def sitemap_xml():
     base = canonical_base()
-    pages = [info["path"] for info in LANGS.values()] + ["/a-propos", "/contact", "/conditions-utilisation", "/confidentialite", "/mentions-legales"]
+    pages = [info["path"] for info in LANGS.values()] + ["/miniature", "/capture-image", "/a-propos", "/contact", "/conditions-utilisation", "/confidentialite", "/mentions-legales"]
     urls = "".join(f"<url><loc>{base}{p}</loc></url>" for p in pages)
     xml = ('<?xml version="1.0" encoding="UTF-8"?>'
            '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + urls + "</urlset>")
@@ -502,6 +524,39 @@ def api_info():
     )
 
 
+THUMB_MAX_BYTES = 8 * 1024 ** 2   # 8 Mo maximum pour une miniature
+THUMB_TYPES = {"image/jpeg": "jpg", "image/png": "png", "image/webp": "webp", "image/gif": "gif"}
+
+
+@app.get("/api/miniature")
+def api_miniature():
+    """Récupère la miniature d'une vidéo (adresse donnée par /api/info) et l'envoie
+    en fichier à enregistrer. Seules les images de serveurs publics sont acceptées."""
+    if rate_limited(client_ip()):
+        return jsonify(error="Trop de demandes. Patientez une minute."), 429
+    try:
+        src = resolve_redirects(validate_url(request.args.get("src")))
+    except ValueError as e:
+        return jsonify(error=str(e)), 400
+    opener = urllib.request.build_opener(_NoRedirect)
+    req = urllib.request.Request(src, headers={"User-Agent": "Mozilla/5.0"})
+    try:
+        with opener.open(req, timeout=15) as resp:
+            ctype = (resp.headers.get("Content-Type") or "").split(";")[0].strip().lower()
+            if ctype not in THUMB_TYPES:
+                raise ValueError("type")
+            data = resp.read(THUMB_MAX_BYTES + 1)
+            if len(data) > THUMB_MAX_BYTES:
+                raise ValueError("taille")
+    except (urllib.error.URLError, OSError, ValueError):
+        return jsonify(error="Impossible de récupérer cette image. Réessayez."), 422
+    name = mamitik_filename("." + THUMB_TYPES[ctype])
+    response = app.response_class(data, mimetype=ctype)
+    response.headers["Content-Disposition"] = 'attachment; filename="%s"' % name
+    response.headers["Cache-Control"] = "no-store"
+    return response
+
+
 @app.get("/api/download")
 def api_download():
     if rate_limited(client_ip()):
@@ -556,8 +611,8 @@ def _prepare_download(url: str, choice: str):
         return error_response(e, url)
 
     ext = os.path.splitext(path)[1]
-    suffix = {"hd": " (HD)", "sd": "", "audio": ""}[choice]
-    download_name = safe_filename(info.get("title") or "video") + suffix + ext
+    # Nom propre (sans vues, réactions ni hashtags du titre d'origine)
+    download_name = mamitik_filename(ext)
 
     # On ouvre le fichier puis on supprime aussitôt le dossier : le système garde
     # le fichier lisible jusqu'à la fin de l'envoi, et rien ne reste sur le disque.
